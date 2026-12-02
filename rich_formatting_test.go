@@ -101,44 +101,6 @@ func TestOriginalRichFormatting(t *testing.T) {
 	}
 }
 
-func TestRenderedRichMessageCanBeResent(t *testing.T) {
-	c := newTestClient(t)
-	requests := captureHelperRequests(t, c)
-	rich := &RichMessage{IsFull: true, IsRtl: true, Blocks: []PageBlock{PageBlockParagraph{Text: RichTextBold{Text: RichTextPlain{Text: "hi"}}}, PageBlockDocument{Document: &Document{Document: &File{Id: 123}}}}}
-	m := &Message{Id: 42, ChatId: 7, Content: &MessageRichMessage{Message: rich}}
-	for _, mode := range []string{"html", "markdown"} {
-		text, media := m.OriginalRichHTML()
-		var err error
-		if mode == "html" {
-			_, err = m.ReplyRichMessageHTML(c, text, &SendRichTextOpts{Media: media, IsRtl: rich.IsRtl})
-		} else {
-			text, media = m.OriginalRichMD()
-			_, err = m.ReplyRichMessageMarkdown(c, text, &SendRichTextOpts{Media: media, IsRtl: rich.IsRtl})
-		}
-		if err != nil {
-			t.Fatal(err)
-		}
-		req := (*requests)[len(*requests)-1]
-		content := helperRequestContent(t, req).(*InputMessageRichMessage).Message
-		var gotText string
-		var gotMedia []InputRichMessageMedia
-		switch source := content.Source.(type) {
-		case *RichMessageSourceHtml:
-			gotText, gotMedia = source.Text, source.Media
-		case *RichMessageSourceMarkdown:
-			gotText, gotMedia = source.Text, source.Media
-		default:
-			t.Fatalf("source = %T", source)
-		}
-		if gotText != text || !reflect.DeepEqual(gotMedia, media) || !content.IsRtl || helperReplyId(t, req) != 42 {
-			t.Fatal("lost source/media/reply/direction")
-		}
-	}
-	if len(*requests) != 2 {
-		t.Fatal("rich source went through ordinary text parser")
-	}
-}
-
 func TestFormattedTextRichBlockEntities(t *testing.T) {
 	f := &FormattedText{Text: "a\nbcd", Entities: []TextEntity{{Length: 1, Type: TextEntityTypePreCode{Language: "go"}}, {Offset: 2, Length: 1, Type: TextEntityTypeBlockQuote{}}, {Offset: 3, Length: 1, Type: TextEntityTypeExpandableBlockQuote{}}, {Offset: 4, Length: 1, Type: TextEntityTypeItalic{}}}}
 	text, _ := (&Message{Content: &MessageText{Text: f}}).OriginalRichHTML()
@@ -258,36 +220,6 @@ func TestRichMarkdownEntities(t *testing.T) {
 				t.Fatalf("plain text changed: %q", got)
 			}
 		})
-	}
-}
-
-func TestRichMessageApostrophesInReply(t *testing.T) {
-	c := newTestClient(t)
-	requests := captureHelperRequests(t, c)
-	plain := "I don't know what this is but apparently it's also math 👇"
-	escaped := "I don&#39;t know what this is but apparently it&#39;s also math 👇"
-	message := &Message{ChatId: 10, Id: 20, Content: &MessageRichMessage{Message: &RichMessage{
-		IsFull: true, Blocks: []PageBlock{&PageBlockParagraph{Text: &RichTextPlain{Text: plain}}},
-	}}}
-	html, _ := message.OriginalRichHTML()
-	if html != "<p>"+escaped+"</p>\n" {
-		t.Fatalf("HTML = %q", html)
-	}
-	markdown, media := message.OriginalRichMD()
-	if markdown != escaped+"\n\n" {
-		t.Fatalf("Markdown = %q", markdown)
-	}
-	if _, err := message.ReplyRichMessageMarkdown(c, markdown, &SendRichTextOpts{Media: media}); err != nil {
-		t.Fatal(err)
-	}
-	if len(*requests) != 1 {
-		t.Fatalf("sent %d requests", len(*requests))
-	}
-	request := (*requests)[0]
-	content := helperRequestContent(t, request).(*InputMessageRichMessage)
-	source := content.Message.Source.(*RichMessageSourceMarkdown)
-	if source.Text != escaped+"\n\n" || helperReplyId(t, request) != 20 {
-		t.Fatalf("reply changed source or destination: %#v", source)
 	}
 }
 

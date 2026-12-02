@@ -106,21 +106,6 @@ func richHTMLForEdit(text string, opts *EditRichTextOpts) (*InputRichMessage, Re
 	}, opts.ReplyMarkup
 }
 
-// EditRichMessage replaces this message with rich content.
-func (m *Message) EditRichMessage(c *Client, message *InputRichMessage, opts *EditRichMessageOpts) (*Message, error) {
-	return c.EditRichMessage(m.ChatId, m.Id, message, opts)
-}
-
-// EditRichMessageMarkdown replaces this message with rich Markdown.
-func (m *Message) EditRichMessageMarkdown(c *Client, text string, opts *EditRichTextOpts) (*Message, error) {
-	return c.EditRichMessageMarkdown(m.ChatId, m.Id, text, opts)
-}
-
-// EditRichMessageHTML replaces this message with rich HTML.
-func (m *Message) EditRichMessageHTML(c *Client, text string, opts *EditRichTextOpts) (*Message, error) {
-	return c.EditRichMessageHTML(m.ChatId, m.Id, text, opts)
-}
-
 // EditEphemeralMessageTextOpts contains optional parameters for EditEphemeralMessageText.
 type EditEphemeralMessageTextOpts struct {
 	ParseMode             string

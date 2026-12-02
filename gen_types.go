@@ -10784,8 +10784,8 @@ type CommunityFullInfo struct {
 	Chats []CommunityChat `json:"chats"`
 	// Notification settings for the community. Default notification settings are chosen based on the type of chat in the community
 	NotificationSettings *ChatNotificationSettings `json:"notification_settings"`
-	// Photo of the community
-	Photo *ChatPhoto `json:"photo"`
+	// Photo of the community; may be null
+	Photo *ChatPhoto `json:"photo,omitempty"`
 }
 
 func (t CommunityFullInfo) GetType() string {
@@ -18827,7 +18827,7 @@ func (t *InputInvoiceTelegram) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// InputMessageAnimation An animation message (GIF-style).
+// InputMessageAnimation An animation message (GIF-style)
 type InputMessageAnimation struct {
 	// The animation to be sent
 	Animation *InputAnimation `json:"animation"`
@@ -24984,8 +24984,8 @@ func (t LinkPreviewTypeAnimation) MarshalJSON() ([]byte, error) {
 
 // LinkPreviewTypeApp The link is a link to an app in the App Store or on Google Play
 type LinkPreviewTypeApp struct {
-	// Photo for the app
-	Photo *Photo `json:"photo"`
+	// Photo for the app; may be null
+	Photo *Photo `json:"photo,omitempty"`
 }
 
 func (t LinkPreviewTypeApp) GetType() string {
@@ -26529,7 +26529,7 @@ func (t MessageAnimatedEmoji) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "messageAnimatedEmoji", Alias: (*Alias)(&t)})
 }
 
-// MessageAnimation An animation message (GIF-style).
+// MessageAnimation An animation message (GIF-style)
 type MessageAnimation struct {
 	// The animation description
 	Animation *Animation `json:"animation"`
@@ -39098,7 +39098,7 @@ func (t PublicPostSearchLimits) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "publicPostSearchLimits", Alias: (*Alias)(&t)})
 }
 
-// PushMessageContentAnimation An animation message (GIF-style).
+// PushMessageContentAnimation An animation message (GIF-style)
 type PushMessageContentAnimation struct {
 	// Message content; may be null
 	Animation *Animation `json:"animation,omitempty"`
@@ -45225,8 +45225,8 @@ type StarSubscriptionTypeBot struct {
 	InvoiceLink string `json:"invoice_link"`
 	// True, if the subscription was canceled by the bot and can't be extended
 	IsCanceledByBot bool `json:"is_canceled_by_bot"`
-	// Subscription invoice photo
-	Photo *Photo `json:"photo"`
+	// Subscription invoice photo; may be null
+	Photo *Photo `json:"photo,omitempty"`
 	// Subscription invoice title
 	Title string `json:"title"`
 }

@@ -2,7 +2,7 @@
 
 Contents: GetFormattedText and ParseText; parse precedence; plain text; escaping; entities; rendering; rich sources and conversion; drafts.
 
-Source anchors: `formatting_parse.go`, `formatting.go`, `message_formatting.go`, `rich_formatting.go`, `rich_formatting_blocks.go`, `send_helpers.go`, `edit_messages.go`, `gen_types.go`, `formatting_edge_test.go`, `rich_formatting_test.go`, `rich_message_helpers_test.go`, `message_draft_test.go`.
+Source anchors: `formatting_parse.go`, `formatting.go`, `message_helpers.go`, `rich_formatting.go`, `rich_formatting_blocks.go`, `bot_api.go`, `edit_messages.go`, `gen_types.go`, `formatting_test.go`, `rich_formatting_test.go`.
 
 ## GetFormattedText and ParseText
 

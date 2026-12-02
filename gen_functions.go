@@ -20279,7 +20279,7 @@ func (t SetChatMemberTag) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "setChatMemberTag", Alias: (*Alias)(&t)})
 }
 
-// SetChatMessageAutoDeleteTime Changes the message auto-delete or self-destruct (for secret chats) time in a chat. Requires can_change_info administrator right in basic groups, supergroups, and channels. Message auto-delete time can't be changed in a chat with the current user (Saved Messages) and the chat 777000 (Telegram).
+// SetChatMessageAutoDeleteTime Changes the message auto-delete or self-destruct (for secret chats) time in a chat. Requires can_change_info administrator right in basic groups, supergroups, and channels. Message auto-delete time can't be changed in a chat with the current user (Saved Messages) and the chat 777000 (Telegram)
 type SetChatMessageAutoDeleteTime struct {
 	// Chat identifier
 	ChatId int64 `json:"chat_id"`

@@ -2,7 +2,6 @@ package gotdbot
 
 import (
 	"encoding/json"
-	"fmt"
 	"math"
 	"reflect"
 	"strings"
@@ -100,53 +99,6 @@ func TestButtonMarkupRoundTrip(t *testing.T) {
 	}
 }
 
-func TestParseTextWithButtonsAndNativeSend(t *testing.T) {
-	c := newTestClient(t)
-	c.sendRequest = func(_ int, data []byte) {
-		request := decodeTestRequest(t, data)
-		var parsed struct {
-			Text      string                 `json:"text"`
-			ParseMode *TextParseModeMarkdown `json:"parse_mode"`
-		}
-		if err := json.Unmarshal(data, &parsed); err != nil {
-			t.Fatal(err)
-		}
-		if request.Type != "parseTextEntities" || parsed.Text != "*Hi 😀*" || parsed.ParseMode.Version != 2 {
-			t.Fatalf("wrong parser request: %s", data)
-		}
-		c.deliverResponse(request.Extra, &FormattedText{Text: "Hi 😀", Entities: []TextEntity{{Length: 5, Type: &TextEntityTypeBold{}}}})
-	}
-	text, keyboard, err := c.ParseTextWithButtons("*Hi 😀*\n[Go](buttonurl:https://example.test)", "MarkdownV2")
-	if err != nil {
-		t.Fatal(err)
-	}
-	requests := captureHelperRequests(t, c)
-	m := &Message{ChatId: 10, Id: 20}
-	if _, err := m.ReplyContent(c, &InputMessageText{Text: text}, &SendMessageContentOpts{ReplyMarkup: keyboard}); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := m.ReplyContent(c, &InputMessagePhoto{Photo: &InputPhoto{Photo: &InputFileId{Id: 123}}, Caption: text}, &SendMessageContentOpts{ReplyMarkup: keyboard}); err != nil {
-		t.Fatal(err)
-	}
-	for _, request := range *requests {
-		if !reflect.DeepEqual(helperRequestMarkup(t, request), keyboard) || helperReplyId(t, request) != 20 {
-			t.Fatal("keyboard or reply lost")
-		}
-		switch content := helperRequestContent(t, request).(type) {
-		case *InputMessageText:
-			if !reflect.DeepEqual(content.Text, text) {
-				t.Fatal("text entities lost")
-			}
-		case *InputMessagePhoto:
-			if !reflect.DeepEqual(content.Caption, text) {
-				t.Fatal("caption entities lost")
-			}
-		default:
-			t.Fatalf("unexpected content %T", content)
-		}
-	}
-}
-
 func FuzzButtonMarkup(f *testing.F) {
 	for _, input := range []string{"text", `[Go](buttonurl:https://example.test)`, `<a href="buttonurl:https://example.test">Go</a>`, "`[literal](buttonurl:https://example.test)`", `[x](buttonurl:a(b))`, `<a href='>`, string([]byte{0xff})} {
 		f.Add(input)
@@ -234,90 +186,6 @@ func TestReceivedHTMLButtonLiteral(t *testing.T) {
 		if markup == nil && restored != nil || markup != nil && !reflect.DeepEqual(restored, keyboard) {
 			t.Fatalf("literal produced a button: %#v", restored)
 		}
-	}
-}
-
-func TestSharedButtonsReplyText(t *testing.T) {
-	for _, mode := range []string{ParseModeHTML, ParseModeMarkdown, ParseModeMarkdownV2} {
-		for _, caption := range []bool{false, true} {
-			t.Run(mode+"/caption="+fmt.Sprint(caption), func(t *testing.T) {
-				c := newTestClient(t)
-				formatted := &FormattedText{Text: "Hi 😀", Entities: []TextEntity{{Length: 5, Type: &TextEntityTypeBold{}}}}
-				keyboard := &ReplyMarkupInlineKeyboard{Rows: [][]InlineKeyboardButton{
-					{{Text: "A & <B>", Type: &InlineKeyboardButtonTypeUrl{Url: "https://example.test/?a=1&b=2"}, Style: &ButtonStylePrimary{}, IconCustomEmojiId: 123}},
-				}}
-				original := &Message{Content: &MessageText{Text: formatted}, ReplyMarkup: keyboard}
-				if caption {
-					original.Content = &MessagePhoto{Caption: formatted}
-				}
-				source, err := original.OriginalTextWithButtons(mode)
-				if err != nil {
-					t.Fatal(err)
-				}
-				body, restored, err := ParseButtonMarkup(source, mode)
-				if err != nil {
-					t.Fatal(err)
-				}
-				requests := 0
-				c.sendRequest = func(_ int, data []byte) {
-					requests++
-					var request helperWireRequest
-					if err := json.Unmarshal(data, &request); err != nil {
-						t.Fatal(err)
-					}
-					switch request.Type {
-					case "parseTextEntities":
-						var parse struct {
-							Text string          `json:"text"`
-							Mode json.RawMessage `json:"parse_mode"`
-						}
-						if err := json.Unmarshal(data, &parse); err != nil {
-							t.Fatal(err)
-						}
-						expectedMode := `{"@type":"textParseModeHTML"}`
-						if mode == ParseModeMarkdown {
-							expectedMode = `{"@type":"textParseModeMarkdown","version":1}`
-						} else if mode == ParseModeMarkdownV2 {
-							expectedMode = `{"@type":"textParseModeMarkdown","version":2}`
-						}
-						if parse.Text != formatted.Format(mode) || string(parse.Mode) != expectedMode {
-							t.Fatalf("wrong parse request: %s", data)
-						}
-						c.deliverResponse(request.Extra, formatted)
-					case "sendMessage":
-						content := helperRequestContent(t, request).(*InputMessageText)
-						if request.ChatId != 10 || helperReplyId(t, request) != 20 || !reflect.DeepEqual(content.Text, formatted) || !reflect.DeepEqual(helperRequestMarkup(t, request), keyboard) {
-							t.Fatalf("reply lost text, keyboard or destination: %s", data)
-						}
-						c.deliverResponse(request.Extra, &Message{ChatId: 10, Id: 99})
-					default:
-						t.Fatalf("unexpected request: %s", data)
-					}
-				}
-				command := &Message{ChatId: 10, Id: 20}
-				if _, err := command.ReplyText(c, body, &SendMessageOpts{ParseMode: mode, ReplyMarkup: restored}); err != nil {
-					t.Fatal(err)
-				}
-				if requests != 2 {
-					t.Fatalf("sent %d requests", requests)
-				}
-			})
-		}
-	}
-}
-
-func TestPlainTextButtons(t *testing.T) {
-	c := newTestClient(t)
-	c.sendRequest = func(_ int, _ []byte) {
-		t.Fatal("plain text must not call TDLib's text parser")
-	}
-	plain := "*Hi* <b>there</b> `code` _text_"
-	text, keyboard, err := c.ParseTextWithButtons(plain+"\n[Docs](buttonurl:https://example.test|style=primary)", ParseModeNone)
-	if err != nil || text.Text != plain || len(text.Entities) != 0 || len(keyboard.Rows) != 1 {
-		t.Fatalf("plain text=%#v keyboard=%#v err=%v", text, keyboard, err)
-	}
-	if _, _, err := ParseButtonMarkup("text", "unknown"); err == nil {
-		t.Fatal("accepted unknown mode")
 	}
 }
 

@@ -5,6 +5,170 @@ import (
 	"reflect"
 )
 
+// SenderID returns the user or chat ID that performed the chat action.
+func (u *UpdateChatAction) SenderID() int64 {
+	if u == nil {
+		return 0
+	}
+	return senderID(u.SenderId)
+}
+
+// MessageSenderID returns the chat's selected message sender ID.
+func (u *UpdateChatMessageSender) MessageSenderID() int64 {
+	if u == nil {
+		return 0
+	}
+	return senderID(u.MessageSenderId)
+}
+
+// ActorID returns the user or chat ID that changed the reaction.
+func (u *UpdateMessageReaction) ActorID() int64 {
+	if u == nil {
+		return 0
+	}
+	return senderID(u.ActorId)
+}
+
+// SenderID returns the user or chat ID that sent the paid reaction.
+func (u *UpdateNewGroupCallPaidReaction) SenderID() int64 {
+	if u == nil {
+		return 0
+	}
+	return senderID(u.SenderId)
+}
+
+// VoterID returns the user or chat ID that answered the poll.
+func (u *UpdatePollAnswer) VoterID() int64 {
+	if u == nil {
+		return 0
+	}
+	return senderID(u.VoterId)
+}
+
+// OwnerID returns the user or chat ID that owns the star revenue.
+func (u *UpdateStarRevenueStatus) OwnerID() int64 {
+	if u == nil {
+		return 0
+	}
+	return senderID(u.OwnerId)
+}
+
+// IsReady reports whether authorization is complete.
+func (u *UpdateAuthorizationState) IsReady() bool {
+	if u == nil {
+		return false
+	}
+	switch state := u.AuthorizationState.(type) {
+	case AuthorizationStateReady:
+		return true
+	case *AuthorizationStateReady:
+		return state != nil
+	}
+	return false
+}
+
+// IsReady reports whether the network connection is ready.
+func (u *UpdateConnectionState) IsReady() bool {
+	if u == nil {
+		return false
+	}
+	switch state := u.State.(type) {
+	case ConnectionStateReady:
+		return true
+	case *ConnectionStateReady:
+		return state != nil
+	}
+	return false
+}
+
+// IsOnline reports whether this update marks the user as online.
+func (u *UpdateUserStatus) IsOnline() bool {
+	if u == nil {
+		return false
+	}
+	switch status := u.Status.(type) {
+	case UserStatusOnline:
+		return true
+	case *UserStatusOnline:
+		return status != nil
+	}
+	return false
+}
+
+// Emoji returns the default reaction's emoji, if it is a standard emoji.
+func (u *UpdateDefaultReactionType) Emoji() string {
+	if u == nil {
+		return ""
+	}
+	switch reaction := u.ReactionType.(type) {
+	case ReactionTypeEmoji:
+		return reaction.Emoji
+	case *ReactionTypeEmoji:
+		if reaction != nil {
+			return reaction.Emoji
+		}
+	}
+	return ""
+}
+
+// CustomEmojiID returns the default reaction's custom emoji ID, if any.
+func (u *UpdateDefaultReactionType) CustomEmojiID() int64 {
+	if u == nil {
+		return 0
+	}
+	switch reaction := u.ReactionType.(type) {
+	case ReactionTypeCustomEmoji:
+		return reaction.CustomEmojiId
+	case *ReactionTypeCustomEmoji:
+		if reaction != nil {
+			return reaction.CustomEmojiId
+		}
+	}
+	return 0
+}
+
+// IsPaid reports whether the default reaction is paid.
+func (u *UpdateDefaultReactionType) IsPaid() bool {
+	if u == nil {
+		return false
+	}
+	switch reaction := u.ReactionType.(type) {
+	case ReactionTypePaid:
+		return true
+	case *ReactionTypePaid:
+		return reaction != nil
+	}
+	return false
+}
+
+func messageContentText(content MessageContent) string {
+	return (&Message{Content: content}).GetText()
+}
+
+// ContentText returns the new content's text or caption.
+func (u *UpdateMessageContent) ContentText() string {
+	if u == nil {
+		return ""
+	}
+	return messageContentText(u.NewContent)
+}
+
+// ContentText returns the pending message's text or caption.
+func (u *UpdatePendingMessage) ContentText() string {
+	if u == nil {
+		return ""
+	}
+	return messageContentText(u.Content)
+}
+
+// ContentText returns the service notification's text or caption.
+func (u *UpdateServiceNotification) ContentText() string {
+	if u == nil {
+		return ""
+	}
+	return messageContentText(u.Content)
+}
+
 // MessageID returns the chosen result's inline message ID, or an error if unknown.
 func (u *UpdateNewChosenInlineResult) MessageID() (string, error) {
 	if u == nil {

@@ -363,7 +363,7 @@ func generateTDLibOptions(options map[string]*OptionDef) {
 	}
 	structSb.WriteString("}")
 
-	forEachSb.WriteString("// forEachSet calls fn for each non-default TDLib option.\nfunc (o *TDLibOptions) forEachSet(fn func(name string, value interface{})) {\n\tif o == nil || fn == nil { return }\n")
+	forEachSb.WriteString("// forEachSet calls fn for each non-default TDLib option.\nfunc (o *TDLibOptions) forEachSet(fn func(name string, value any)) {\n\tif o == nil || fn == nil { return }\n")
 	for _, name := range writableOptions {
 		fieldName := toCamelCase(name)
 		switch options[name].Type {

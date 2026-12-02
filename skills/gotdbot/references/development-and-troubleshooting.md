@@ -12,11 +12,11 @@ Contents: architecture; ownership; generation; validation; test strategy; diagno
 | Dispatch and buffering | `dispatcher.go`, `handlers.go`, `update_queue.go` | Worker processing, immutable registration snapshots, bounded memory/disk spill. |
 | Commands and filters | `command_handler.go`, `message_handler.go`, `update_handler.go`, `filters/` | Matching, handlers, composable predicates. |
 | Waiters | `conversation.go`, `waiters.go` | Ask, timeout, cancellation, chat-specific/global candidate selection. |
-| Send/reply/transfer | `send_helpers.go`, `message_reply.go`, `message_transfer.go` | Text/media/rich/ephemeral content and copied reply settings. |
-| Read/edit/action helpers | `message_content.go`, `message_media.go`, `message_actions.go`, `message_edit.go`, `edit_messages.go` | Accessors, downloads, reactions, content edits. |
-| Formatting | `formatting.go`, `formatting_parse.go`, `message_formatting.go` | Parsing, UTF-16 entity rendering, escaped mentions. |
+| Send/reply/transfer | `bot_api.go`, `message_helpers.go`, `message_transfer.go` | Text/media/rich/ephemeral content and copied reply settings. |
+| Read/edit/action helpers | `message_helpers.go`, `edit_messages.go` | Accessors, downloads, reactions, content edits. |
+| Formatting | `formatting.go`, `formatting_parse.go`, `message_helpers.go` | Parsing, UTF-16 entity rendering, escaped mentions. |
 | Update helpers | `callback_helpers.go`, `update_helpers.go` | Context-specific answers/edits and message/ID extraction. |
-| Chat and bot helpers | `chat_helpers.go`, `chat_admin.go`, `forum_helpers.go`, `bot_profile.go` | Chat senders, moderation, topics, current bot profile. |
+| Chat and bot helpers | `chat_helpers.go`, `chat_admin.go`, `forum_helpers.go`, `bot_helpers.go` | Chat senders, moderation, topics, current bot profile. |
 | Native bindings | All root `gen_*.go` | Types, unions, requests, methods, opts, event registration, filters, receiver helpers, typed TDLib options. |
 | Binding generator | `internal/gen/` | Schema loading, type mapping, naming/collision decisions, all generated output. |
 | Runtime loader | `internal/tdjson/` | purego calls to native td_create_client_id/td_send/td_receive/td_execute. |

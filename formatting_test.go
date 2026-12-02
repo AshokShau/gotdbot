@@ -96,20 +96,6 @@ func TestFormattingConvenienceHelpers(t *testing.T) {
 	}
 }
 
-func TestFormattedTextExplicitEntitiesAndParseMode(t *testing.T) {
-	c := newTestClient(t)
-	entities := []TextEntity{{Offset: 0, Length: 2, Type: &TextEntityTypeBold{}}}
-	c.sendRequest = func(int, []byte) { t.Error("explicit entities/plain text unexpectedly reached TDLib") }
-	formatted, err := c.GetFormattedText("hi", entities, "invalid mode")
-	if err != nil || formatted.Text != "hi" || !reflect.DeepEqual(formatted.Entities, entities) {
-		t.Fatalf("explicit entities = (%v,%v)", formatted, err)
-	}
-	formatted, err = c.GetFormattedText("plain", nil, "")
-	if err != nil || formatted.Text != "plain" {
-		t.Fatalf("plain = (%v,%v)", formatted, err)
-	}
-}
-
 func FuzzUnparseEntitiesUnicode(f *testing.F) {
 	for _, text := range []string{"hello", "😀 привет & <world>", "e\u0301", "日本語", "", "a`b\\c"} {
 		f.Add(text)

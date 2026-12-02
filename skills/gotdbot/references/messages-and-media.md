@@ -2,7 +2,7 @@
 
 Contents: identifiers; sending and replies; native content; media/files; editing; transfers; polls; actions.
 
-Source anchors: `send_helpers.go`, `message_reply.go`, `message_edit.go`, `edit_messages.go`, `message_content.go`, `message_media.go`, `message_actions.go`, `message_transfer.go`, `chat_helpers.go`, `gen_methods.go`, `gen_options.go`.
+Source anchors: `bot_api.go`, `message_helpers.go`, `edit_messages.go`, `message_transfer.go`, `chat_helpers.go`, `gen_methods.go`, `gen_options.go`.
 
 ## Message model
 
@@ -64,7 +64,7 @@ func SendNative(c *gotdbot.Client, chatID int64, text string) (*gotdbot.Message,
 | Dice/game/story | `SendDice`, `SendStakeDice`, `SendGame`, `SendStory` | Read native account/feature constraints. |
 | Payments | `SendInvoice`, `SendPaidMedia` | Preserve payment units/payloads from the native model. |
 
-Most senders have `Message.Reply*` counterparts; inspect `message_reply.go` or `go doc` for the exact name. Chat convenience methods cover a subset and generated native helpers; do not assume every Client method has a Chat wrapper.
+Most senders have `Message.Reply*` counterparts; inspect `message_helpers.go` or `go doc` for the exact name. Chat convenience methods cover a subset and generated native helpers; do not assume every Client method has a Chat wrapper.
 
 - `InputFileLocal{Path: ...}` uploads a local file available to the running process.
 - `InputFileId{Id: ...}` reuses a TDLib file ID associated with that client.

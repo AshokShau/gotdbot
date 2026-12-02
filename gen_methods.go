@@ -11337,7 +11337,7 @@ func (c *Client) SetChatMemberTag(chatId int64, tag string, userId int64) error 
 	return err
 }
 
-// SetChatMessageAutoDeleteTime Changes the message auto-delete or self-destruct (for secret chats) time in a chat. Requires can_change_info administrator right in basic groups, supergroups, and channels. Message auto-delete time can't be changed in a chat with the current user (Saved Messages) and the chat 777000 (Telegram).
+// SetChatMessageAutoDeleteTime Changes the message auto-delete or self-destruct (for secret chats) time in a chat. Requires can_change_info administrator right in basic groups, supergroups, and channels. Message auto-delete time can't be changed in a chat with the current user (Saved Messages) and the chat 777000 (Telegram)
 func (c *Client) SetChatMessageAutoDeleteTime(chatId int64, messageAutoDeleteTime int32) error {
 	req := &SetChatMessageAutoDeleteTime{
 		ChatId:                chatId,

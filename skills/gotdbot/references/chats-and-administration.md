@@ -2,7 +2,7 @@
 
 Contents: native chat types; membership; moderation; topics; invite links; profiles; menus and commands.
 
-Source anchors: `chat_admin.go`, `forum_helpers.go`, `bot_profile.go`, `message_actions.go`, `chat_helpers.go`, `gen_helpers.go`, `gen_methods.go`, `gen_types.go`, `gen_options.go`.
+Source anchors: `chat_admin.go`, `forum_helpers.go`, `bot_helpers.go`, `message_helpers.go`, `chat_helpers.go`, `gen_helpers.go`, `gen_methods.go`, `gen_types.go`, `gen_options.go`.
 
 ## Identify the correct target
 
