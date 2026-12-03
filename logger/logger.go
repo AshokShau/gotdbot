@@ -1,3 +1,4 @@
+// Package logger provides the structured logger used by gotdbot.
 package logger
 
 import (
@@ -13,10 +14,12 @@ import (
 	"time"
 )
 
+// Logger writes structured records through slog and supports printf-style helpers.
 type Logger struct {
 	sl *slog.Logger
 }
 
+// Option configures a Logger created by New.
 type Option func(*config)
 
 type config struct {
@@ -25,10 +28,12 @@ type config struct {
 	handler slog.Handler
 }
 
+// WithLevel sets the minimum log level for the built-in handler.
 func WithLevel(l slog.Level) Option {
 	return func(c *config) { c.level = l }
 }
 
+// WithOutput sends built-in handler output to w.
 func WithOutput(w io.Writer) Option {
 	return func(c *config) { c.out = w }
 }
@@ -74,14 +79,28 @@ func (l *Logger) With(args ...any) *Logger {
 	return &Logger{sl: l.sl.With(args...)}
 }
 
+// Debug writes a structured debug record.
 func (l *Logger) Debug(msg string, args ...any) { l.log(slog.LevelDebug, msg, args...) }
-func (l *Logger) Info(msg string, args ...any)  { l.log(slog.LevelInfo, msg, args...) }
-func (l *Logger) Warn(msg string, args ...any)  { l.log(slog.LevelWarn, msg, args...) }
+
+// Info writes a structured info record.
+func (l *Logger) Info(msg string, args ...any) { l.log(slog.LevelInfo, msg, args...) }
+
+// Warn writes a structured warning record.
+func (l *Logger) Warn(msg string, args ...any) { l.log(slog.LevelWarn, msg, args...) }
+
+// Error writes a structured error record.
 func (l *Logger) Error(msg string, args ...any) { l.log(slog.LevelError, msg, args...) }
 
+// Debugf writes a formatted debug record.
 func (l *Logger) Debugf(format string, args ...any) { l.logf(slog.LevelDebug, format, args...) }
-func (l *Logger) Infof(format string, args ...any)  { l.logf(slog.LevelInfo, format, args...) }
-func (l *Logger) Warnf(format string, args ...any)  { l.logf(slog.LevelWarn, format, args...) }
+
+// Infof writes a formatted info record.
+func (l *Logger) Infof(format string, args ...any) { l.logf(slog.LevelInfo, format, args...) }
+
+// Warnf writes a formatted warning record.
+func (l *Logger) Warnf(format string, args ...any) { l.logf(slog.LevelWarn, format, args...) }
+
+// Errorf writes a formatted error record.
 func (l *Logger) Errorf(format string, args ...any) { l.logf(slog.LevelError, format, args...) }
 
 func (l *Logger) log(level slog.Level, msg string, args ...any) {

@@ -11,7 +11,8 @@ type Handler interface {
 	HandleUpdate(client *Client, update TlObject) error
 }
 
-// MatchingOptions controls which messages a handler accepts.
+// MatchingOptions controls which messages a handler accepts. Its zero value
+// rejects every message; use DefaultMatchingOptions for the usual bot behavior.
 type MatchingOptions struct {
 	AllowOutgoing   bool
 	AllowIncoming   bool

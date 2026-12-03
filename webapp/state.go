@@ -32,14 +32,17 @@ type WebApp struct {
 	LocationManager              *LocationManager     `json:"LocationManager,omitempty"`
 }
 
+// BackButton describes the visibility of Telegram's Mini App back button.
 type BackButton struct {
 	IsVisible bool `json:"isVisible"`
 }
 
+// SettingsButton describes the visibility of Telegram's Mini App settings button.
 type SettingsButton struct {
 	IsVisible bool `json:"isVisible"`
 }
 
+// BottomButton describes the current main or secondary Mini App button state.
 type BottomButton struct {
 	Type              string `json:"type"`
 	IconCustomEmojiID string `json:"iconCustomEmojiId,omitempty"`
@@ -53,6 +56,7 @@ type BottomButton struct {
 	IsProgressVisible bool   `json:"isProgressVisible"`
 }
 
+// BiometricManager reports biometric availability and permission state.
 type BiometricManager struct {
 	IsInited              bool   `json:"isInited"`
 	IsBiometricAvailable  bool   `json:"isBiometricAvailable"`
@@ -63,6 +67,7 @@ type BiometricManager struct {
 	DeviceID              string `json:"deviceId"`
 }
 
+// Accelerometer contains the latest motion reading exposed to a Mini App.
 type Accelerometer struct {
 	IsStarted bool    `json:"isStarted"`
 	X         float64 `json:"x"`
@@ -70,6 +75,7 @@ type Accelerometer struct {
 	Z         float64 `json:"z"`
 }
 
+// DeviceOrientation contains the latest orientation reading exposed to a Mini App.
 type DeviceOrientation struct {
 	IsStarted bool    `json:"isStarted"`
 	Absolute  bool    `json:"absolute"`
@@ -78,6 +84,7 @@ type DeviceOrientation struct {
 	Gamma     float64 `json:"gamma"`
 }
 
+// Gyroscope contains the latest rotation reading exposed to a Mini App.
 type Gyroscope struct {
 	IsStarted bool    `json:"isStarted"`
 	X         float64 `json:"x"`
@@ -85,6 +92,7 @@ type Gyroscope struct {
 	Z         float64 `json:"z"`
 }
 
+// LocationManager reports location availability and permission state.
 type LocationManager struct {
 	IsInited            bool `json:"isInited"`
 	IsLocationAvailable bool `json:"isLocationAvailable"`

@@ -18,13 +18,11 @@ func main() {
 	botToken := ""
 	const deleteAfter = 30 * time.Second
 
-	bot, err := gotdbot.NewClient(apiID, apiHash, botToken, &gotdbot.ClientOpts{
-		LibraryPath: "./libtdjson.so.1.8.71",
-		Logger:      logger.New(logger.WithLevel(slog.LevelDebug)),
-	})
+	bot, err := gotdbot.NewClient(apiID, apiHash, botToken, nil)
 	if err != nil {
 		log.Fatal(err)
 	}
+	bot.Logger = logger.New(logger.WithLevel(slog.LevelDebug))
 
 	var mu sync.Mutex
 	timers := make(map[[2]int64]*time.Timer)

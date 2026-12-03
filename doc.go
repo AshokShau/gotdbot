@@ -7,7 +7,10 @@
 // NewClient accepts an API ID, API hash, and either a bot token or phone number.
 // ClientOpts configures the shared library path, account storage, authentication,
 // logging, request timeouts, and update workers. Each account needs its own
-// database directory. A nil configuration uses DefaultClientConfig.
+// database directory. A nil configuration uses DefaultClientConfig. When using
+// a non-nil configuration, start with DefaultClientConfig to keep its database
+// defaults, or set the database booleans explicitly. By default, TDLib keeps
+// file and chat-info caches, but not a persistent message cache.
 //
 // Register handlers before calling Client.Start, which waits for authentication.
 // Client.Me returns the account identity after Start succeeds. Client.Idle waits

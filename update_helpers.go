@@ -207,6 +207,15 @@ func (u *UpdateNewChosenInlineResult) EditContent(c *Client, content InputMessag
 	return c.EditInlineContent(id, content, opts)
 }
 
+// EditMedia replaces the chosen inline result's media when its message ID is known.
+func (u *UpdateNewChosenInlineResult) EditMedia(c *Client, content InputMessageContent, opts *EditInlineMessageMediaOpts) error {
+	id, err := u.MessageID()
+	if err != nil {
+		return err
+	}
+	return c.EditInlineMessageMedia(id, content, opts)
+}
+
 // EditReplyMarkup replaces or removes the chosen inline result's keyboard.
 func (u *UpdateNewChosenInlineResult) EditReplyMarkup(c *Client, opts *EditInlineMessageReplyMarkupOpts) error {
 	id, err := u.MessageID()

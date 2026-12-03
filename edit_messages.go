@@ -188,7 +188,7 @@ type EditMessageTextOpts struct {
 }
 
 func (c *Client) loadMessageBeforeEdit(chatId, messageId int64) error {
-	if c.config != nil && c.config.UseMessageDatabase != nil && !*c.config.UseMessageDatabase {
+	if c.config != nil && !c.config.UseMessageDatabase {
 		_, err := c.GetMessage(chatId, messageId)
 		return err
 	}

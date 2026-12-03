@@ -33,13 +33,16 @@ var (
 	ErrInvalidBotID     = errors.New("bot ID must be positive")
 )
 
+// ValidationOptions sets the time checks used when verifying Telegram Mini App init data.
+// A nil options value disables expiration checks and uses the current time.
 type ValidationOptions struct {
 	// MaxAge is the age limit; zero disables expiration checks.
 	MaxAge time.Duration
 	// ClockSkew allows this much clock difference when checking auth_date.
 	ClockSkew time.Duration
 	// Now uses time.Now when zero.
-	Now             time.Time
+	Now time.Time
+	// TestEnvironment selects Telegram's test public key for signature validation.
 	TestEnvironment bool
 }
 

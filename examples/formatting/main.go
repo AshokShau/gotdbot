@@ -22,9 +22,7 @@ func main() {
 	apiHash := ""
 	botToken := ""
 
-	bot, err := gotdbot.NewClient(apiID, apiHash, botToken, &gotdbot.ClientOpts{
-		DatabaseDirectory: "database",
-	})
+	bot, err := gotdbot.NewClient(apiID, apiHash, botToken, nil)
 
 	if err != nil {
 		log.Fatal(err)

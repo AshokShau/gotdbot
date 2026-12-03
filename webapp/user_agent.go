@@ -6,6 +6,8 @@ import (
 	"strconv"
 )
 
+// AndroidUserAgent contains version, device, and performance information from a
+// Telegram Android user agent string.
 type AndroidUserAgent struct {
 	AppVersion       string
 	DeviceModel      string
@@ -22,6 +24,8 @@ const (
 
 var androidUserAgentPattern = regexp.MustCompile(`(?:^|\s)Telegram-Android/([^\s]+) \(([^;]+); Android ([^;]+); SDK ([0-9]+); (LOW|AVERAGE|HIGH)\)$`)
 
+// ParseAndroidUserAgent extracts Telegram Android metadata from a user agent.
+// It returns an error when the Telegram Android segment is absent or invalid.
 func ParseAndroidUserAgent(userAgent string) (*AndroidUserAgent, error) {
 	match := androidUserAgentPattern.FindStringSubmatch(userAgent)
 	if match == nil {

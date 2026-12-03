@@ -6,6 +6,7 @@ import (
 	"strings"
 )
 
+// LaunchMode selects how Telegram opens a Mini App from a deep link.
 type LaunchMode string
 
 const (
@@ -13,11 +14,13 @@ const (
 	LaunchModeFullscreen LaunchMode = "fullscreen"
 )
 
+// MiniAppLinkOptions controls the start parameter and display mode of a Mini App link.
 type MiniAppLinkOptions struct {
 	StartParam string
 	Mode       LaunchMode
 }
 
+// ChooseChatType limits the chats shown by an attachment menu link.
 type ChooseChatType string
 
 const (
@@ -27,6 +30,8 @@ const (
 	ChooseChannels ChooseChatType = "channels"
 )
 
+// AttachmentMenuLinkOptions selects a target chat or a set of chat types.
+// Target and Choose are mutually exclusive.
 type AttachmentMenuLinkOptions struct {
 	StartParam string
 	Target     string
@@ -57,6 +62,7 @@ func MiniAppLink(botUsername, appName string, opts *MiniAppLinkOptions) (string,
 	return (&url.URL{Scheme: "https", Host: "t.me", Path: "/" + path, RawQuery: query.Encode()}).String(), nil
 }
 
+// AttachmentMenuLink builds a Telegram link that opens a bot's attachment menu.
 func AttachmentMenuLink(botUsername string, opts *AttachmentMenuLinkOptions) (string, error) {
 	botUsername = strings.TrimPrefix(botUsername, "@")
 	if !validLinkName(botUsername) {

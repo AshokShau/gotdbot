@@ -81,7 +81,9 @@ func (c *Client) Me() *User {
 }
 
 // NewClient creates a client using a bot token or user phone number.
-// A nil config uses DefaultClientConfig. Call Start to authenticate the account.
+// A nil config uses DefaultClientConfig. A non-nil config is copied; set the
+// database booleans explicitly, or start with DefaultClientConfig and modify it.
+// Call Start to authenticate the account.
 func NewClient(apiID int32, apiHash, tokenOrPhone string, config *ClientOpts) (*Client, error) {
 	tokenOrPhone = strings.TrimSpace(tokenOrPhone)
 	if config == nil {
@@ -90,15 +92,6 @@ func NewClient(apiID int32, apiHash, tokenOrPhone string, config *ClientOpts) (*
 		copyConfig := *config
 		config = &copyConfig
 		def := DefaultClientConfig()
-		if config.UseFileDatabase == nil {
-			config.UseFileDatabase = def.UseFileDatabase
-		}
-		if config.UseChatInfoDatabase == nil {
-			config.UseChatInfoDatabase = def.UseChatInfoDatabase
-		}
-		if config.UseMessageDatabase == nil {
-			config.UseMessageDatabase = def.UseMessageDatabase
-		}
 		if config.SystemLanguageCode == "" {
 			config.SystemLanguageCode = def.SystemLanguageCode
 		}

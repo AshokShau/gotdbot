@@ -4,11 +4,14 @@ import (
 	"time"
 )
 
-// WaitMessageOpts holds optional parameters for Ask.
+// WaitMessageOpts controls which new message Ask returns and when it stops waiting.
 type WaitMessageOpts struct {
-	Filter             func(*Message) bool
+	// Filter accepts messages to return. Nil accepts any message in the chat.
+	Filter func(*Message) bool
+	// CancellationFilter causes Ask to return ConversationCancelled when it matches.
 	CancellationFilter func(*Message) bool
-	Timeout            time.Duration
+	// Timeout defaults to one minute when nonpositive.
+	Timeout time.Duration
 }
 
 // Ask waits for a new message in the specified chat.
