@@ -215,6 +215,14 @@ type ClickChatSponsoredMessageOpts struct {
 	IsMediaClick bool
 }
 
+// ClickNewsfeedSponsoredMessageOpts contains optional parameters for ClickNewsfeedSponsoredMessage
+type ClickNewsfeedSponsoredMessageOpts struct {
+	// Pass true if the user expanded the video from the sponsored message fullscreen before the click
+	FromFullscreen bool
+	// Pass true if the media was clicked in the sponsored message
+	IsMediaClick bool
+}
+
 // ComposeRichMessageWithAiOpts contains optional parameters for ComposeRichMessageWithAi
 type ComposeRichMessageWithAiOpts struct {
 	// Pass true to add emoji to the text
@@ -1127,6 +1135,14 @@ type GetMessageThreadHistoryOpts struct {
 	Offset int32
 }
 
+// GetNewsfeedOpts contains optional parameters for GetNewsfeed
+type GetNewsfeedOpts struct {
+	// Position of the message starting from which messages must be returned; pass null to get results from the newest message. Ignored if from_read_position is true
+	FromPosition *NewsfeedPosition
+	// Pass true to get results starting from the position of the last read message
+	FromReadPosition bool
+}
+
 // GetOauthLinkInfoOpts contains optional parameters for GetOauthLinkInfo
 type GetOauthLinkInfoOpts struct {
 	// Origin of the OAuth request if the request was received from the in-app browser; pass an empty string otherwise
@@ -1199,6 +1215,12 @@ type GetReceivedGiftsOpts struct {
 	Offset string
 	// Pass true to sort results by gift price instead of send date
 	SortByPrice bool
+}
+
+// GetRecommendedNewsfeedOpts contains optional parameters for GetRecommendedNewsfeed
+type GetRecommendedNewsfeedOpts struct {
+	// Pass true if the user explicitly requested to refresh the recommendations
+	Refresh bool
 }
 
 // GetRemoteFileOpts contains optional parameters for GetRemoteFile
@@ -1327,12 +1349,24 @@ type GetTonWalletNftsOpts struct {
 	Offset string
 }
 
+// GetTonWalletStakeTransactionOpts contains optional parameters for GetTonWalletStakeTransaction
+type GetTonWalletStakeTransactionOpts struct {
+	// Pass true to stake the whole balance of the wallet except the amount reserved for a future withdrawal
+	StakeAll bool
+}
+
 // GetTonWalletTransactionsOpts contains optional parameters for GetTonWalletTransactions
 type GetTonWalletTransactionsOpts struct {
 	// Direction of the transactions to receive; pass null to get all transactions
 	Direction TransactionDirection
 	// Offset of the first transaction to return as received from the previous request; use an empty string to get the first chunk of results
 	Offset string
+}
+
+// GetTonWalletUnstakeTransactionOpts contains optional parameters for GetTonWalletUnstakeTransaction
+type GetTonWalletUnstakeTransactionOpts struct {
+	// Pass true to withdraw all staked TON Grams
+	WithdrawAll bool
 }
 
 // GetTrendingStickerSetsOpts contains optional parameters for GetTrendingStickerSets
@@ -1697,9 +1731,9 @@ type SearchFileDownloadsOpts struct {
 
 // SearchGiftsForResaleOpts contains optional parameters for SearchGiftsForResale
 type SearchGiftsForResaleOpts struct {
-	// Pass true to get only gifts suitable for crafting
+	// Pass true to get only gifts suitable for crafting; must be false if more than one gift identifier is specified, query is non-empty, or reverse_order is true
 	ForCrafting bool
-	// Pass true to get gifts sold on-chain on Fragment; may be true only if getOption("can_buy_on_chain_gifts") is true. Must be false if for_crafting is true or if the gift will be bought for another user or a channel chat
+	// Pass true to get gifts sold on-chain on Fragment; may be true only if getOption("can_buy_on_chain_gifts") is true. Must be false if for_crafting is true or if the gift will be bought for another user or a channel chat. Must be false if more than one gift identifier is specified, query is non-empty, or reverse_order is true
 	ForFragment bool
 	// Pass true to get gifts that can be bought using TON Grams, including gifts sold on-chain using a fixed-price sale contract if getOption("can_buy_on_chain_fixed_price_gifts") is true. The filter must be shown only if getOption("show_gift_resale_gram_filter") is true and must be selected by default if getOption("select_gift_resale_gram_filter_by_default") is true
 	ForGrams bool
@@ -1707,6 +1741,10 @@ type SearchGiftsForResaleOpts struct {
 	ForStars bool
 	// Offset of the first entry to return as received from the previous request with the same order and attributes; use an empty string to get the first chunk of results
 	Offset string
+	// Query to search for in names of models, symbols, and backdrops of the gifts; may be empty to return all gifts
+	Query string
+	// Pass true to sort the results in the reverse order
+	ReverseOrder bool
 }
 
 // SearchMessagesOpts contains optional parameters for SearchMessages
@@ -1917,6 +1955,22 @@ type SendMessageAlbumOpts struct {
 	TopicId MessageTopic
 }
 
+// SendMessageViewMetricsOpts contains optional parameters for SendMessageViewMetrics
+type SendMessageViewMetricsOpts struct {
+	// The newsfeed recommendation that led to the message view; pass null if the view isn't related to a recommendation
+	Recommendation *NewsfeedRecommendation
+	// Source of the message view; pass null if unknown
+	Source MessageSource
+}
+
+// SendNewsfeedEventOpts contains optional parameters for SendNewsfeedEvent
+type SendNewsfeedEventOpts struct {
+	// The newsfeed recommendation that led to the action; pass null if the action isn't related to a recommendation
+	Recommendation *NewsfeedRecommendation
+	// Source of the action; pass null if unknown
+	Source MessageSource
+}
+
 // SendPaymentFormOpts contains optional parameters for SendPaymentForm
 type SendPaymentFormOpts struct {
 	// The credentials chosen by the user for payment; pass null for a payment in Telegram Stars
@@ -2125,6 +2179,12 @@ type SetCommandsOpts struct {
 	Scope BotCommandScope
 }
 
+// SetCommunityMemberAdministratorRightsOpts contains optional parameters for SetCommunityMemberAdministratorRights
+type SetCommunityMemberAdministratorRightsOpts struct {
+	// New administrator rights of the user; pass null or rights with all fields set to false to demote the user
+	Rights *CommunityAdministratorRights
+}
+
 // SetCommunityPhotoOpts contains optional parameters for SetCommunityPhoto
 type SetCommunityPhotoOpts struct {
 	// New community photo; pass null to delete the community photo
@@ -2205,6 +2265,12 @@ type SetMessageSenderBlockListOpts struct {
 type SetNameOpts struct {
 	// The new value of the optional last name for the current user; 0-64 characters
 	LastName string
+}
+
+// SetNewsfeedMessageInterestOpts contains optional parameters for SetNewsfeedMessageInterest
+type SetNewsfeedMessageInterestOpts struct {
+	// Pass true if the message is interesting to the user; pass false if the message isn't interesting to the user
+	IsInteresting bool
 }
 
 // SetOptionOpts contains optional parameters for SetOption
@@ -2403,6 +2469,12 @@ type ToggleChatGiftNotificationsOpts struct {
 type ToggleChatHasProtectedContentOpts struct {
 	// New value of has_protected_content
 	HasProtectedContent bool
+}
+
+// ToggleChatIsHiddenFromChatListsOpts contains optional parameters for ToggleChatIsHiddenFromChatLists
+type ToggleChatIsHiddenFromChatListsOpts struct {
+	// Pass true to hide the channel from chat lists; pass false to show it in chat lists
+	IsHiddenFromChatLists bool
 }
 
 // ToggleChatIsMarkedAsUnreadOpts contains optional parameters for ToggleChatIsMarkedAsUnread

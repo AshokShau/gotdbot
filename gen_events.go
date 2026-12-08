@@ -1447,6 +1447,44 @@ func (c *Client) AddUpdateChatHasWelcomeMessagesHandlerGroup(handler func(client
 	c.AddHandlerGroup(&updateChatHasWelcomeMessagesHandler{filter: filter, response: handler}, group)
 }
 
+// updateChatIsMarkedAsSpamHandler handles UpdateChatIsMarkedAsSpam updates
+type updateChatIsMarkedAsSpamHandler struct {
+	filter   UpdateChatIsMarkedAsSpamFilter
+	response func(client *Client, update *UpdateChatIsMarkedAsSpam) error
+}
+
+func (h *updateChatIsMarkedAsSpamHandler) CheckUpdate(client *Client, update TlObject) bool {
+	u, ok := update.(*UpdateChatIsMarkedAsSpam)
+	if !ok || u == nil || h.response == nil {
+		return false
+	}
+	if h.filter != nil && !h.filter(u) {
+		return false
+	}
+	return true
+}
+
+func (h *updateChatIsMarkedAsSpamHandler) HandleUpdate(client *Client, update TlObject) error {
+	u, ok := update.(*UpdateChatIsMarkedAsSpam)
+	if !ok || u == nil || h.response == nil {
+		return nil
+	}
+	return h.response(client, u)
+}
+
+// OnUpdateChatIsMarkedAsSpam registers a handler for UpdateChatIsMarkedAsSpam updates with default group (0)
+func (c *Client) OnUpdateChatIsMarkedAsSpam(handler func(client *Client, update *UpdateChatIsMarkedAsSpam) error, filter UpdateChatIsMarkedAsSpamFilter) {
+	c.AddUpdateChatIsMarkedAsSpamHandlerGroup(handler, filter, 0)
+}
+
+// AddUpdateChatIsMarkedAsSpamHandlerGroup registers a handler for UpdateChatIsMarkedAsSpam updates with a specific group
+func (c *Client) AddUpdateChatIsMarkedAsSpamHandlerGroup(handler func(client *Client, update *UpdateChatIsMarkedAsSpam) error, filter UpdateChatIsMarkedAsSpamFilter, group int) {
+	if handler == nil {
+		return
+	}
+	c.AddHandlerGroup(&updateChatIsMarkedAsSpamHandler{filter: filter, response: handler}, group)
+}
+
 // updateChatIsMarkedAsUnreadHandler handles UpdateChatIsMarkedAsUnread updates
 type updateChatIsMarkedAsUnreadHandler struct {
 	filter   UpdateChatIsMarkedAsUnreadFilter
@@ -4487,6 +4525,44 @@ func (c *Client) AddUpdateMessageUnreadReactionsHandlerGroup(handler func(client
 	c.AddHandlerGroup(&updateMessageUnreadReactionsHandler{filter: filter, response: handler}, group)
 }
 
+// updateNewBotProfileWidgetQueryHandler handles UpdateNewBotProfileWidgetQuery updates
+type updateNewBotProfileWidgetQueryHandler struct {
+	filter   UpdateNewBotProfileWidgetQueryFilter
+	response func(client *Client, update *UpdateNewBotProfileWidgetQuery) error
+}
+
+func (h *updateNewBotProfileWidgetQueryHandler) CheckUpdate(client *Client, update TlObject) bool {
+	u, ok := update.(*UpdateNewBotProfileWidgetQuery)
+	if !ok || u == nil || h.response == nil {
+		return false
+	}
+	if h.filter != nil && !h.filter(u) {
+		return false
+	}
+	return true
+}
+
+func (h *updateNewBotProfileWidgetQueryHandler) HandleUpdate(client *Client, update TlObject) error {
+	u, ok := update.(*UpdateNewBotProfileWidgetQuery)
+	if !ok || u == nil || h.response == nil {
+		return nil
+	}
+	return h.response(client, u)
+}
+
+// OnUpdateNewBotProfileWidgetQuery registers a handler for UpdateNewBotProfileWidgetQuery updates with default group (0)
+func (c *Client) OnUpdateNewBotProfileWidgetQuery(handler func(client *Client, update *UpdateNewBotProfileWidgetQuery) error, filter UpdateNewBotProfileWidgetQueryFilter) {
+	c.AddUpdateNewBotProfileWidgetQueryHandlerGroup(handler, filter, 0)
+}
+
+// AddUpdateNewBotProfileWidgetQueryHandlerGroup registers a handler for UpdateNewBotProfileWidgetQuery updates with a specific group
+func (c *Client) AddUpdateNewBotProfileWidgetQueryHandlerGroup(handler func(client *Client, update *UpdateNewBotProfileWidgetQuery) error, filter UpdateNewBotProfileWidgetQueryFilter, group int) {
+	if handler == nil {
+		return
+	}
+	c.AddHandlerGroup(&updateNewBotProfileWidgetQueryHandler{filter: filter, response: handler}, group)
+}
+
 // updateNewBusinessCallbackQueryHandler handles UpdateNewBusinessCallbackQuery updates
 type updateNewBusinessCallbackQueryHandler struct {
 	filter   UpdateNewBusinessCallbackQueryFilter
@@ -5169,6 +5245,44 @@ func (c *Client) AddUpdateNewPreCheckoutQueryHandlerGroup(handler func(client *C
 		return
 	}
 	c.AddHandlerGroup(&updateNewPreCheckoutQueryHandler{filter: filter, response: handler}, group)
+}
+
+// updateNewsfeedReadPositionHandler handles UpdateNewsfeedReadPosition updates
+type updateNewsfeedReadPositionHandler struct {
+	filter   UpdateNewsfeedReadPositionFilter
+	response func(client *Client, update *UpdateNewsfeedReadPosition) error
+}
+
+func (h *updateNewsfeedReadPositionHandler) CheckUpdate(client *Client, update TlObject) bool {
+	u, ok := update.(*UpdateNewsfeedReadPosition)
+	if !ok || u == nil || h.response == nil {
+		return false
+	}
+	if h.filter != nil && !h.filter(u) {
+		return false
+	}
+	return true
+}
+
+func (h *updateNewsfeedReadPositionHandler) HandleUpdate(client *Client, update TlObject) error {
+	u, ok := update.(*UpdateNewsfeedReadPosition)
+	if !ok || u == nil || h.response == nil {
+		return nil
+	}
+	return h.response(client, u)
+}
+
+// OnUpdateNewsfeedReadPosition registers a handler for UpdateNewsfeedReadPosition updates with default group (0)
+func (c *Client) OnUpdateNewsfeedReadPosition(handler func(client *Client, update *UpdateNewsfeedReadPosition) error, filter UpdateNewsfeedReadPositionFilter) {
+	c.AddUpdateNewsfeedReadPositionHandlerGroup(handler, filter, 0)
+}
+
+// AddUpdateNewsfeedReadPositionHandlerGroup registers a handler for UpdateNewsfeedReadPosition updates with a specific group
+func (c *Client) AddUpdateNewsfeedReadPositionHandlerGroup(handler func(client *Client, update *UpdateNewsfeedReadPosition) error, filter UpdateNewsfeedReadPositionFilter, group int) {
+	if handler == nil {
+		return
+	}
+	c.AddHandlerGroup(&updateNewsfeedReadPositionHandler{filter: filter, response: handler}, group)
 }
 
 // updateNewShippingQueryHandler handles UpdateNewShippingQuery updates

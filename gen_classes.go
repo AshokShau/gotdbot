@@ -4155,7 +4155,7 @@ func UnmarshalGiftOnChainPurchaseOfferState(data []byte) (GiftOnChainPurchaseOff
 	}
 }
 
-// GiftOnChainSaleTransaction Describes a transaction that must be sent from the TON wallet of the current user to buy an upgraded gift on-chain, put it up for sale, change its price, or cancel its sale
+// GiftOnChainSaleTransaction Describes a transaction that must be sent from the TON wallet of the current user
 //   - GiftOnChainSaleTransactionFixedPrice
 //   - GiftOnChainSaleTransactionFragment
 type GiftOnChainSaleTransaction interface {
@@ -8604,10 +8604,12 @@ func UnmarshalMessageSendingState(data []byte) (MessageSendingState, error) {
 //   - MessageSourceForumTopicHistory
 //   - MessageSourceHistoryPreview
 //   - MessageSourceMessageThreadHistory
+//   - MessageSourceNewsfeed
 //   - MessageSourceNotification
 //   - MessageSourceOther
 //   - MessageSourceScreenshot
 //   - MessageSourceSearch
+//   - MessageSourceStory
 type MessageSource interface {
 	TlObject
 	messageSource()
@@ -8667,6 +8669,12 @@ func UnmarshalMessageSource(data []byte) (MessageSource, error) {
 			return nil, err
 		}
 		return &obj, nil
+	case "messageSourceNewsfeed":
+		var obj MessageSourceNewsfeed
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, err
+		}
+		return &obj, nil
 	case "messageSourceNotification":
 		var obj MessageSourceNotification
 		if err := json.Unmarshal(data, &obj); err != nil {
@@ -8687,6 +8695,12 @@ func UnmarshalMessageSource(data []byte) (MessageSource, error) {
 		return &obj, nil
 	case "messageSourceSearch":
 		var obj MessageSourceSearch
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, err
+		}
+		return &obj, nil
+	case "messageSourceStory":
+		var obj MessageSourceStory
 		if err := json.Unmarshal(data, &obj); err != nil {
 			return nil, err
 		}
@@ -8833,6 +8847,129 @@ func UnmarshalNetworkType(data []byte) (NetworkType, error) {
 		return &obj, nil
 	case "networkTypeWiFi":
 		var obj NetworkTypeWiFi
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, err
+		}
+		return &obj, nil
+	default:
+		return nil, fmt.Errorf("unknown type: %s", typeObj.Type)
+	}
+}
+
+// NewsfeedAction Describes an action with a message or a chat from the newsfeed that can't be observed by the server
+//   - NewsfeedActionCopyMessageLink
+//   - NewsfeedActionHideChat
+//   - NewsfeedActionOpenChat
+//   - NewsfeedActionOpenInstantView
+//   - NewsfeedActionOpenLink
+//   - NewsfeedActionOpenMedia
+//   - NewsfeedActionOpenMessage
+//   - NewsfeedActionShareMessage
+type NewsfeedAction interface {
+	TlObject
+	newsfeedAction()
+}
+
+// UnmarshalNewsfeedAction unmarshals the JSON into the correct concrete implementation of NewsfeedAction
+func UnmarshalNewsfeedAction(data []byte) (NewsfeedAction, error) {
+	if bytes.Equal(bytes.TrimSpace(data), []byte("null")) {
+		return nil, nil
+	}
+	var typeObj struct {
+		Type string `json:"@type"`
+	}
+	if err := json.Unmarshal(data, &typeObj); err != nil {
+		return nil, err
+	}
+	switch typeObj.Type {
+	case "newsfeedActionCopyMessageLink":
+		var obj NewsfeedActionCopyMessageLink
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, err
+		}
+		return &obj, nil
+	case "newsfeedActionHideChat":
+		var obj NewsfeedActionHideChat
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, err
+		}
+		return &obj, nil
+	case "newsfeedActionOpenChat":
+		var obj NewsfeedActionOpenChat
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, err
+		}
+		return &obj, nil
+	case "newsfeedActionOpenInstantView":
+		var obj NewsfeedActionOpenInstantView
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, err
+		}
+		return &obj, nil
+	case "newsfeedActionOpenLink":
+		var obj NewsfeedActionOpenLink
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, err
+		}
+		return &obj, nil
+	case "newsfeedActionOpenMedia":
+		var obj NewsfeedActionOpenMedia
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, err
+		}
+		return &obj, nil
+	case "newsfeedActionOpenMessage":
+		var obj NewsfeedActionOpenMessage
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, err
+		}
+		return &obj, nil
+	case "newsfeedActionShareMessage":
+		var obj NewsfeedActionShareMessage
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, err
+		}
+		return &obj, nil
+	default:
+		return nil, fmt.Errorf("unknown type: %s", typeObj.Type)
+	}
+}
+
+// NewsfeedItem Describes an item in the list of recommended messages from the newsfeed
+//   - NewsfeedItemInterestCategories
+//   - NewsfeedItemMessage
+//   - NewsfeedItemMessageAlbum
+type NewsfeedItem interface {
+	TlObject
+	newsfeedItem()
+}
+
+// UnmarshalNewsfeedItem unmarshals the JSON into the correct concrete implementation of NewsfeedItem
+func UnmarshalNewsfeedItem(data []byte) (NewsfeedItem, error) {
+	if bytes.Equal(bytes.TrimSpace(data), []byte("null")) {
+		return nil, nil
+	}
+	var typeObj struct {
+		Type string `json:"@type"`
+	}
+	if err := json.Unmarshal(data, &typeObj); err != nil {
+		return nil, err
+	}
+	switch typeObj.Type {
+	case "newsfeedItemInterestCategories":
+		var obj NewsfeedItemInterestCategories
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, err
+		}
+		return &obj, nil
+	case "newsfeedItemMessage":
+		var obj NewsfeedItemMessage
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, err
+		}
+		return &obj, nil
+	case "newsfeedItemMessageAlbum":
+		var obj NewsfeedItemMessageAlbum
 		if err := json.Unmarshal(data, &obj); err != nil {
 			return nil, err
 		}
@@ -15108,6 +15245,9 @@ func UnmarshalTonWalletTransactionState(data []byte) (TonWalletTransactionState,
 //   - TonWalletTransactionTypeKeyChange
 //   - TonWalletTransactionTypeNftTransfer
 //   - TonWalletTransactionTypeOnRampDeposit
+//   - TonWalletTransactionTypeStakingDeposit
+//   - TonWalletTransactionTypeStakingWithdrawal
+//   - TonWalletTransactionTypeStakingWithdrawalRequest
 //   - TonWalletTransactionTypeTelegramGiftDelisting
 //   - TonWalletTransactionTypeTelegramGiftListing
 //   - TonWalletTransactionTypeTelegramGiftOfferAcceptance
@@ -15150,6 +15290,24 @@ func UnmarshalTonWalletTransactionType(data []byte) (TonWalletTransactionType, e
 		return &obj, nil
 	case "tonWalletTransactionTypeOnRampDeposit":
 		var obj TonWalletTransactionTypeOnRampDeposit
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, err
+		}
+		return &obj, nil
+	case "tonWalletTransactionTypeStakingDeposit":
+		var obj TonWalletTransactionTypeStakingDeposit
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, err
+		}
+		return &obj, nil
+	case "tonWalletTransactionTypeStakingWithdrawal":
+		var obj TonWalletTransactionTypeStakingWithdrawal
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, err
+		}
+		return &obj, nil
+	case "tonWalletTransactionTypeStakingWithdrawalRequest":
+		var obj TonWalletTransactionTypeStakingWithdrawalRequest
 		if err := json.Unmarshal(data, &obj); err != nil {
 			return nil, err
 		}
@@ -15424,6 +15582,7 @@ func UnmarshalTransactionDirection(data []byte) (TransactionDirection, error) {
 //   - UpdateChatHasProtectedContent
 //   - UpdateChatHasScheduledMessages
 //   - UpdateChatHasWelcomeMessages
+//   - UpdateChatIsMarkedAsSpam
 //   - UpdateChatIsMarkedAsUnread
 //   - UpdateChatIsTranslatable
 //   - UpdateChatJoinResult
@@ -15504,6 +15663,7 @@ func UnmarshalTransactionDirection(data []byte) (TransactionDirection, error) {
 //   - UpdateMessageSendSucceeded
 //   - UpdateMessageSuggestedPostInfo
 //   - UpdateMessageUnreadReactions
+//   - UpdateNewBotProfileWidgetQuery
 //   - UpdateNewBusinessCallbackQuery
 //   - UpdateNewBusinessMessage
 //   - UpdateNewCallSignalingData
@@ -15525,6 +15685,7 @@ func UnmarshalTransactionDirection(data []byte) (TransactionDirection, error) {
 //   - UpdateNewShippingQuery
 //   - UpdateNewWidgetCopyQuery
 //   - UpdateNewWidgetQuery
+//   - UpdateNewsfeedReadPosition
 //   - UpdateNotification
 //   - UpdateNotificationGroup
 //   - UpdateOption
@@ -15829,6 +15990,12 @@ func UnmarshalUpdate(data []byte) (Update, error) {
 		return &obj, nil
 	case "updateChatHasWelcomeMessages":
 		var obj UpdateChatHasWelcomeMessages
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, err
+		}
+		return &obj, nil
+	case "updateChatIsMarkedAsSpam":
+		var obj UpdateChatIsMarkedAsSpam
 		if err := json.Unmarshal(data, &obj); err != nil {
 			return nil, err
 		}
@@ -16313,6 +16480,12 @@ func UnmarshalUpdate(data []byte) (Update, error) {
 			return nil, err
 		}
 		return &obj, nil
+	case "updateNewBotProfileWidgetQuery":
+		var obj UpdateNewBotProfileWidgetQuery
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, err
+		}
+		return &obj, nil
 	case "updateNewBusinessCallbackQuery":
 		var obj UpdateNewBusinessCallbackQuery
 		if err := json.Unmarshal(data, &obj); err != nil {
@@ -16435,6 +16608,12 @@ func UnmarshalUpdate(data []byte) (Update, error) {
 		return &obj, nil
 	case "updateNewWidgetQuery":
 		var obj UpdateNewWidgetQuery
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, err
+		}
+		return &obj, nil
+	case "updateNewsfeedReadPosition":
+		var obj UpdateNewsfeedReadPosition
 		if err := json.Unmarshal(data, &obj); err != nil {
 			return nil, err
 		}

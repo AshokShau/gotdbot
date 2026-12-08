@@ -22,7 +22,7 @@ var (
 )
 
 func main() {
-	manager = gotdbot.NewClientManager("./libtdjson.so.1.8.71")
+	manager = gotdbot.NewClientManager("./libtdjson.so.1.8.72")
 
 	splitTokens := strings.SplitSeq(tokens, ",")
 

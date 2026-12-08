@@ -1528,8 +1528,8 @@ func (t AuthorizationStateWaitPremiumPurchase) MarshalJSON() ([]byte, error) {
 
 // AuthorizationStateWaitRegistration The user is unregistered and needs to accept the terms of service and enter their first name and last name to finish registration. Call registerUser to accept the terms of service and provide the data
 type AuthorizationStateWaitRegistration struct {
-	// Telegram terms of service
-	TermsOfService *TermsOfService `json:"terms_of_service"`
+	// Telegram terms of service; may be null if there are no terms of service to accept
+	TermsOfService *TermsOfService `json:"terms_of_service,omitempty"`
 }
 
 func (t AuthorizationStateWaitRegistration) GetType() string {
@@ -2606,6 +2606,8 @@ type BotInfo struct {
 	Photo *Photo `json:"photo,omitempty"`
 	// The HTTP link to the privacy policy of the bot. If empty, then the /privacy command must be used if supported by the bot. If the command isn't supported, then https://telegram.org/privacy-tpa must be opened
 	PrivacyPolicyUrl string `json:"privacy_policy_url"`
+	// Widget that must be shown instead of the bot's profile; may be null if none
+	ProfileWidget *BotProfileWidget `json:"profile_widget,omitempty"`
 	// The text that is shown on the bot's profile page and is sent together with the link when users share the bot
 	ShortDescription string `json:"short_description"`
 	// Parameters of the verification that can be provided by the bot; may be null if none or the current user isn't the owner of the bot
@@ -2778,6 +2780,34 @@ func (t BotMenuButton) MarshalJSON() ([]byte, error) {
 		TypeStr string `json:"@type"`
 		*Alias
 	}{TypeStr: "botMenuButton", Alias: (*Alias)(&t)})
+}
+
+// BotProfileWidget Describes a widget that must be shown instead of the bot's profile
+type BotProfileWidget struct {
+	// True, if the widget can send queries to the bot in the background
+	CanSendBackgroundQueries bool `json:"can_send_background_queries"`
+	// True, if the widget can send queries to the bot
+	CanSendQueries bool `json:"can_send_queries"`
+	// Data of the widget that is specific to the current user
+	ChatData string `json:"chat_data"`
+	// HTML code of the widget
+	Html string `json:"html"`
+	// True, if the current user has started the bot. If false, then the widget must be initialized without information about the current user and their TON wallet, and can_send_queries is always false
+	IsBotStarted bool `json:"is_bot_started"`
+	// Public data of the widget
+	PublicData string `json:"public_data"`
+}
+
+func (t BotProfileWidget) GetType() string {
+	return "botProfileWidget"
+}
+
+func (t BotProfileWidget) MarshalJSON() ([]byte, error) {
+	type Alias BotProfileWidget
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "botProfileWidget", Alias: (*Alias)(&t)})
 }
 
 // BotSettingAllowsUsersToCreateTopics A setting for managing whether users can create and delete topics in the chat with the bot
@@ -4466,6 +4496,26 @@ func (t CallId) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "callId", Alias: (*Alias)(&t)})
 }
 
+// CallPacketRecoveryModel Describes a model for recovery of lost packets in calls
+type CallPacketRecoveryModel struct {
+	// File with the model
+	Model *Document `json:"model"`
+	// Version of the model
+	Version int32 `json:"version"`
+}
+
+func (t CallPacketRecoveryModel) GetType() string {
+	return "callPacketRecoveryModel"
+}
+
+func (t CallPacketRecoveryModel) MarshalJSON() ([]byte, error) {
+	type Alias CallPacketRecoveryModel
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "callPacketRecoveryModel", Alias: (*Alias)(&t)})
+}
+
 // CallProblemDistortedSpeech The speech was distorted
 type CallProblemDistortedSpeech struct {
 }
@@ -5274,6 +5324,8 @@ type Chat struct {
 	HasWelcomeMessages bool `json:"has_welcome_messages"`
 	// Chat unique identifier
 	Id int64 `json:"id"`
+	// True, if the chat was automatically marked as spam. The mark can be removed using markChatAsNotSpam
+	IsMarkedAsSpam bool `json:"is_marked_as_spam"`
 	// True, if the chat is marked as unread
 	IsMarkedAsUnread bool `json:"is_marked_as_unread"`
 	// True, if translation of all messages in the chat must be suggested to the user
@@ -10724,6 +10776,49 @@ func (t CommunityAddChatRequests) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "communityAddChatRequests", Alias: (*Alias)(&t)})
 }
 
+// CommunityAdministrator Describes an administrator of a community
+type CommunityAdministrator struct {
+	// Status of the user in the community; communityMemberStatusCreator or communityMemberStatusAdministrator
+	Status CommunityMemberStatus `json:"status"`
+	// Identifier of the user
+	UserId int64 `json:"user_id"`
+}
+
+func (t CommunityAdministrator) GetType() string {
+	return "communityAdministrator"
+}
+
+func (t CommunityAdministrator) MarshalJSON() ([]byte, error) {
+	type Alias CommunityAdministrator
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "communityAdministrator", Alias: (*Alias)(&t)})
+}
+
+func (t *CommunityAdministrator) UnmarshalJSON(data []byte) error {
+	type Alias CommunityAdministrator
+	aux := &struct {
+		Status json.RawMessage `json:"status"`
+		*Alias
+	}{
+		Alias: (*Alias)(t),
+	}
+
+	if err := json.Unmarshal(data, aux); err != nil {
+		return err
+	}
+
+	if aux.Status != nil {
+		v, err := UnmarshalCommunityMemberStatus(aux.Status)
+		if err != nil {
+			return err
+		}
+		t.Status = v
+	}
+	return nil
+}
+
 // CommunityAdministratorRights Describes rights of the administrator in a community
 type CommunityAdministratorRights struct {
 	// True, if the administrator can ban or unban community members
@@ -10748,6 +10843,89 @@ func (t CommunityAdministratorRights) MarshalJSON() ([]byte, error) {
 		TypeStr string `json:"@type"`
 		*Alias
 	}{TypeStr: "communityAdministratorRights", Alias: (*Alias)(&t)})
+}
+
+// CommunityAdministrators Represents a list of administrators of a community
+type CommunityAdministrators struct {
+	// List of the administrators
+	Administrators []CommunityAdministrator `json:"administrators"`
+}
+
+func (t CommunityAdministrators) GetType() string {
+	return "communityAdministrators"
+}
+
+func (t CommunityAdministrators) MarshalJSON() ([]byte, error) {
+	type Alias CommunityAdministrators
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "communityAdministrators", Alias: (*Alias)(&t)})
+}
+
+// CommunityBannedMember Describes a member banned in a community
+type CommunityBannedMember struct {
+	// Point in time (Unix timestamp) when the member was banned
+	BanDate int32 `json:"ban_date"`
+	// Identifier of the user who banned the member
+	BannedByUserId int64 `json:"banned_by_user_id"`
+	// Identifier of the banned member
+	MemberId MessageSender `json:"member_id"`
+}
+
+func (t CommunityBannedMember) GetType() string {
+	return "communityBannedMember"
+}
+
+func (t CommunityBannedMember) MarshalJSON() ([]byte, error) {
+	type Alias CommunityBannedMember
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "communityBannedMember", Alias: (*Alias)(&t)})
+}
+
+func (t *CommunityBannedMember) UnmarshalJSON(data []byte) error {
+	type Alias CommunityBannedMember
+	aux := &struct {
+		MemberId json.RawMessage `json:"member_id"`
+		*Alias
+	}{
+		Alias: (*Alias)(t),
+	}
+
+	if err := json.Unmarshal(data, aux); err != nil {
+		return err
+	}
+
+	if aux.MemberId != nil {
+		v, err := UnmarshalMessageSender(aux.MemberId)
+		if err != nil {
+			return err
+		}
+		t.MemberId = v
+	}
+	return nil
+}
+
+// CommunityBannedMembers Represents a list of members banned in a community
+type CommunityBannedMembers struct {
+	// List of the banned members
+	Members []CommunityBannedMember `json:"members"`
+	// Approximate total number of banned members found
+	TotalCount int32 `json:"total_count"`
+}
+
+func (t CommunityBannedMembers) GetType() string {
+	return "communityBannedMembers"
+}
+
+func (t CommunityBannedMembers) MarshalJSON() ([]byte, error) {
+	type Alias CommunityBannedMembers
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "communityBannedMembers", Alias: (*Alias)(&t)})
 }
 
 // CommunityChat Describes a chat in a community
@@ -14412,6 +14590,8 @@ type Gift struct {
 	Id int64 `json:"id,string"`
 	// True, if the gift is a birthday gift
 	IsForBirthday bool `json:"is_for_birthday"`
+	// True, if the gift is new and must be marked with a "NEW" badge
+	IsNew bool `json:"is_new"`
 	// True, if the gift can be bought only by Telegram Premium subscribers
 	IsPremium bool `json:"is_premium"`
 	// Point in time (Unix timestamp) when the gift was sent for the last time; for sold-out gifts only
@@ -15241,7 +15421,7 @@ type GiftsForResale struct {
 	NextOffset string `json:"next_offset"`
 	// Available symbols; for searchGiftsForResale requests without offset and attributes only
 	Symbols []UpgradedGiftSymbolCount `json:"symbols"`
-	// Total number of gifts found
+	// Approximate total number of gifts found
 	TotalCount int32 `json:"total_count"`
 }
 
@@ -22211,7 +22391,7 @@ func (t *InputStoryContentVideo) UnmarshalJSON(data []byte) error {
 
 // InputSuggestedPostInfo Contains information about a post to suggest
 type InputSuggestedPostInfo struct {
-	// Price of the suggested post; pass null to suggest a post without payment. If the current user isn't an administrator of the channel direct messages chat and doesn't have enough funds to pay for the post, then the error "BALANCE_TOO_LOW" will be returned immediately
+	// Price of the suggested post; pass null to suggest a post without payment; suggestedPostPriceGram isn't supported. If the current user isn't an administrator of the channel direct messages chat and doesn't have enough funds to pay for the post, then the error "BALANCE_TOO_LOW" will be returned immediately
 	Price SuggestedPostPrice `json:"price,omitempty"`
 	// Point in time (Unix timestamp) when the post is expected to be published; pass 0 if the date isn't restricted. If specified, then the date must be getOption("suggested_post_send_delay_min")-getOption("suggested_post_send_delay_max") seconds in the future
 	SendDate int32 `json:"send_date"`
@@ -30217,6 +30397,24 @@ func (t MessageSourceMessageThreadHistory) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "messageSourceMessageThreadHistory", Alias: (*Alias)(&t)})
 }
 
+// MessageSourceNewsfeed The message is from the newsfeed, including recommended messages
+type MessageSourceNewsfeed struct {
+}
+
+func (t MessageSourceNewsfeed) GetType() string {
+	return "messageSourceNewsfeed"
+}
+
+func (t MessageSourceNewsfeed) messageSource() {}
+
+func (t MessageSourceNewsfeed) MarshalJSON() ([]byte, error) {
+	type Alias MessageSourceNewsfeed
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "messageSourceNewsfeed", Alias: (*Alias)(&t)})
+}
+
 // MessageSourceNotification The message is from a notification
 type MessageSourceNotification struct {
 }
@@ -30287,6 +30485,24 @@ func (t MessageSourceSearch) MarshalJSON() ([]byte, error) {
 		TypeStr string `json:"@type"`
 		*Alias
 	}{TypeStr: "messageSourceSearch", Alias: (*Alias)(&t)})
+}
+
+// MessageSourceStory The message is from a story; for example, the message was reposted to a story
+type MessageSourceStory struct {
+}
+
+func (t MessageSourceStory) GetType() string {
+	return "messageSourceStory"
+}
+
+func (t MessageSourceStory) messageSource() {}
+
+func (t MessageSourceStory) MarshalJSON() ([]byte, error) {
+	type Alias MessageSourceStory
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "messageSourceStory", Alias: (*Alias)(&t)})
 }
 
 // MessageStakeDice A stake dice message. The dice value is randomly generated by the server
@@ -31781,6 +31997,393 @@ func (t NewChatPrivacySettings) MarshalJSON() ([]byte, error) {
 		TypeStr string `json:"@type"`
 		*Alias
 	}{TypeStr: "newChatPrivacySettings", Alias: (*Alias)(&t)})
+}
+
+// NewsfeedActionCopyMessageLink A link to the message was copied
+type NewsfeedActionCopyMessageLink struct {
+}
+
+func (t NewsfeedActionCopyMessageLink) GetType() string {
+	return "newsfeedActionCopyMessageLink"
+}
+
+func (t NewsfeedActionCopyMessageLink) newsfeedAction() {}
+
+func (t NewsfeedActionCopyMessageLink) MarshalJSON() ([]byte, error) {
+	type Alias NewsfeedActionCopyMessageLink
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "newsfeedActionCopyMessageLink", Alias: (*Alias)(&t)})
+}
+
+// NewsfeedActionHideChat The chat was hidden in the newsfeed
+type NewsfeedActionHideChat struct {
+}
+
+func (t NewsfeedActionHideChat) GetType() string {
+	return "newsfeedActionHideChat"
+}
+
+func (t NewsfeedActionHideChat) newsfeedAction() {}
+
+func (t NewsfeedActionHideChat) MarshalJSON() ([]byte, error) {
+	type Alias NewsfeedActionHideChat
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "newsfeedActionHideChat", Alias: (*Alias)(&t)})
+}
+
+// NewsfeedActionOpenChat The chat was opened from the newsfeed
+type NewsfeedActionOpenChat struct {
+}
+
+func (t NewsfeedActionOpenChat) GetType() string {
+	return "newsfeedActionOpenChat"
+}
+
+func (t NewsfeedActionOpenChat) newsfeedAction() {}
+
+func (t NewsfeedActionOpenChat) MarshalJSON() ([]byte, error) {
+	type Alias NewsfeedActionOpenChat
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "newsfeedActionOpenChat", Alias: (*Alias)(&t)})
+}
+
+// NewsfeedActionOpenInstantView An Instant View of a link from the message was opened
+type NewsfeedActionOpenInstantView struct {
+}
+
+func (t NewsfeedActionOpenInstantView) GetType() string {
+	return "newsfeedActionOpenInstantView"
+}
+
+func (t NewsfeedActionOpenInstantView) newsfeedAction() {}
+
+func (t NewsfeedActionOpenInstantView) MarshalJSON() ([]byte, error) {
+	type Alias NewsfeedActionOpenInstantView
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "newsfeedActionOpenInstantView", Alias: (*Alias)(&t)})
+}
+
+// NewsfeedActionOpenLink A link from the message was opened
+type NewsfeedActionOpenLink struct {
+	// Pass true if the link was opened in the in-app browser; pass false if the link was opened in an external browser
+	IsInApp bool `json:"is_in_app"`
+}
+
+func (t NewsfeedActionOpenLink) GetType() string {
+	return "newsfeedActionOpenLink"
+}
+
+func (t NewsfeedActionOpenLink) newsfeedAction() {}
+
+func (t NewsfeedActionOpenLink) MarshalJSON() ([]byte, error) {
+	type Alias NewsfeedActionOpenLink
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "newsfeedActionOpenLink", Alias: (*Alias)(&t)})
+}
+
+// NewsfeedActionOpenMedia A media file from the message was opened
+type NewsfeedActionOpenMedia struct {
+	// Type of the opened file; must be one of fileTypeAnimation, fileTypeAudio, fileTypeDocument, fileTypePhoto, fileTypeVideo, fileTypeVideoNote, or fileTypeVoiceNote
+	FileType FileType `json:"file_type"`
+}
+
+func (t NewsfeedActionOpenMedia) GetType() string {
+	return "newsfeedActionOpenMedia"
+}
+
+func (t NewsfeedActionOpenMedia) newsfeedAction() {}
+
+func (t NewsfeedActionOpenMedia) MarshalJSON() ([]byte, error) {
+	type Alias NewsfeedActionOpenMedia
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "newsfeedActionOpenMedia", Alias: (*Alias)(&t)})
+}
+
+func (t *NewsfeedActionOpenMedia) UnmarshalJSON(data []byte) error {
+	type Alias NewsfeedActionOpenMedia
+	aux := &struct {
+		FileType json.RawMessage `json:"file_type"`
+		*Alias
+	}{
+		Alias: (*Alias)(t),
+	}
+
+	if err := json.Unmarshal(data, aux); err != nil {
+		return err
+	}
+
+	if aux.FileType != nil {
+		v, err := UnmarshalFileType(aux.FileType)
+		if err != nil {
+			return err
+		}
+		t.FileType = v
+	}
+	return nil
+}
+
+// NewsfeedActionOpenMessage The message was opened in the chat
+type NewsfeedActionOpenMessage struct {
+}
+
+func (t NewsfeedActionOpenMessage) GetType() string {
+	return "newsfeedActionOpenMessage"
+}
+
+func (t NewsfeedActionOpenMessage) newsfeedAction() {}
+
+func (t NewsfeedActionOpenMessage) MarshalJSON() ([]byte, error) {
+	type Alias NewsfeedActionOpenMessage
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "newsfeedActionOpenMessage", Alias: (*Alias)(&t)})
+}
+
+// NewsfeedActionShareMessage The message was shared outside of the app
+type NewsfeedActionShareMessage struct {
+}
+
+func (t NewsfeedActionShareMessage) GetType() string {
+	return "newsfeedActionShareMessage"
+}
+
+func (t NewsfeedActionShareMessage) newsfeedAction() {}
+
+func (t NewsfeedActionShareMessage) MarshalJSON() ([]byte, error) {
+	type Alias NewsfeedActionShareMessage
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "newsfeedActionShareMessage", Alias: (*Alias)(&t)})
+}
+
+// NewsfeedInterestCategories Contains a list of interest categories
+type NewsfeedInterestCategories struct {
+	// List of available interest categories
+	Categories []NewsfeedInterestCategory `json:"categories"`
+	// Identifiers of the interest categories chosen by the current user
+	SelectedCategoryIds []int32 `json:"selected_category_ids"`
+}
+
+func (t NewsfeedInterestCategories) GetType() string {
+	return "newsfeedInterestCategories"
+}
+
+func (t NewsfeedInterestCategories) MarshalJSON() ([]byte, error) {
+	type Alias NewsfeedInterestCategories
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "newsfeedInterestCategories", Alias: (*Alias)(&t)})
+}
+
+// NewsfeedInterestCategory Describes an interest category used to recommend messages for the newsfeed
+type NewsfeedInterestCategory struct {
+	// Identifier of the custom emoji corresponding to the category; 0 if none
+	CustomEmojiId int64 `json:"custom_emoji_id,string"`
+	// Emoji corresponding to the category; may be empty
+	Emoji string `json:"emoji,omitempty"`
+	// Unique identifier of the category
+	Id int32 `json:"id"`
+	// Title of the category
+	Title string `json:"title"`
+}
+
+func (t NewsfeedInterestCategory) GetType() string {
+	return "newsfeedInterestCategory"
+}
+
+func (t NewsfeedInterestCategory) MarshalJSON() ([]byte, error) {
+	type Alias NewsfeedInterestCategory
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "newsfeedInterestCategory", Alias: (*Alias)(&t)})
+}
+
+// NewsfeedItemInterestCategories A block for choosing interest categories of the user. Use getNewsfeedInterestCategories to get the list of available interest categories
+type NewsfeedItemInterestCategories struct {
+}
+
+func (t NewsfeedItemInterestCategories) GetType() string {
+	return "newsfeedItemInterestCategories"
+}
+
+func (t NewsfeedItemInterestCategories) newsfeedItem() {}
+
+func (t NewsfeedItemInterestCategories) MarshalJSON() ([]byte, error) {
+	type Alias NewsfeedItemInterestCategories
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "newsfeedItemInterestCategories", Alias: (*Alias)(&t)})
+}
+
+// NewsfeedItemMessage A message
+type NewsfeedItemMessage struct {
+	// The message
+	Message *Message `json:"message"`
+	// 1-based rank of the message in the list of recommended messages
+	RecommendationRank int32 `json:"recommendation_rank"`
+}
+
+func (t NewsfeedItemMessage) GetType() string {
+	return "newsfeedItemMessage"
+}
+
+func (t NewsfeedItemMessage) newsfeedItem() {}
+
+func (t NewsfeedItemMessage) MarshalJSON() ([]byte, error) {
+	type Alias NewsfeedItemMessage
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "newsfeedItemMessage", Alias: (*Alias)(&t)})
+}
+
+// NewsfeedItemMessageAlbum An album of messages
+type NewsfeedItemMessageAlbum struct {
+	// 1-based rank of the first message of the album in the list of recommended messages; the other messages of the album have consecutive ranks
+	FirstRecommendationRank int32 `json:"first_recommendation_rank"`
+	// The messages in the album in the order of increasing message identifiers
+	Messages []Message `json:"messages"`
+}
+
+func (t NewsfeedItemMessageAlbum) GetType() string {
+	return "newsfeedItemMessageAlbum"
+}
+
+func (t NewsfeedItemMessageAlbum) newsfeedItem() {}
+
+func (t NewsfeedItemMessageAlbum) MarshalJSON() ([]byte, error) {
+	type Alias NewsfeedItemMessageAlbum
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "newsfeedItemMessageAlbum", Alias: (*Alias)(&t)})
+}
+
+// NewsfeedPosition Describes a position in the newsfeed
+type NewsfeedPosition struct {
+	// Identifier of the channel chat that sent the message
+	ChatId int64 `json:"chat_id"`
+	// Point in time (Unix timestamp) when the message was sent
+	Date int32 `json:"date"`
+	// Identifier of the message
+	MessageId int64 `json:"message_id"`
+}
+
+func (t NewsfeedPosition) GetType() string {
+	return "newsfeedPosition"
+}
+
+func (t NewsfeedPosition) MarshalJSON() ([]byte, error) {
+	type Alias NewsfeedPosition
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "newsfeedPosition", Alias: (*Alias)(&t)})
+}
+
+// NewsfeedRecommendation Describes a message recommendation from the newsfeed
+type NewsfeedRecommendation struct {
+	// Rank of the recommended message in the list of recommendations
+	Rank int32 `json:"rank"`
+	// Identifier of the list of recommendations
+	RecommendationId int64 `json:"recommendation_id,string"`
+}
+
+func (t NewsfeedRecommendation) GetType() string {
+	return "newsfeedRecommendation"
+}
+
+func (t NewsfeedRecommendation) MarshalJSON() ([]byte, error) {
+	type Alias NewsfeedRecommendation
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "newsfeedRecommendation", Alias: (*Alias)(&t)})
+}
+
+// NewsfeedRecommendations Contains a list of recommended messages from the newsfeed
+type NewsfeedRecommendations struct {
+	// The list of recommended items
+	Items []NewsfeedItem `json:"items"`
+	// Unique identifier of the list of recommendations
+	RecommendationId int64 `json:"recommendation_id,string"`
+}
+
+func (t NewsfeedRecommendations) GetType() string {
+	return "newsfeedRecommendations"
+}
+
+func (t NewsfeedRecommendations) MarshalJSON() ([]byte, error) {
+	type Alias NewsfeedRecommendations
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "newsfeedRecommendations", Alias: (*Alias)(&t)})
+}
+
+func (t *NewsfeedRecommendations) UnmarshalJSON(data []byte) error {
+	type Alias NewsfeedRecommendations
+	aux := &struct {
+		Items []json.RawMessage `json:"items"`
+		*Alias
+	}{
+		Alias: (*Alias)(t),
+	}
+
+	if err := json.Unmarshal(data, aux); err != nil {
+		return err
+	}
+
+	if aux.Items != nil {
+		t.Items = make([]NewsfeedItem, len(aux.Items))
+		for i, raw := range aux.Items {
+			v, err := UnmarshalNewsfeedItem(raw)
+			if err != nil {
+				return err
+			}
+			t.Items[i] = v
+		}
+	}
+	return nil
+}
+
+// NewsfeedSponsoredMessages Contains a list of sponsored messages to be shown in the newsfeed
+type NewsfeedSponsoredMessages struct {
+	// List of sponsored messages
+	Messages []SponsoredMessage `json:"messages"`
+	// The minimum number of messages from the newsfeed to be shown before the first sponsored message
+	MessagesBeforeFirst int32 `json:"messages_before_first"`
+	// The minimum number of messages from the newsfeed to be shown between sponsored messages. Sponsored messages must be shown at least two screens apart
+	MessagesBetween int32 `json:"messages_between"`
+}
+
+func (t NewsfeedSponsoredMessages) GetType() string {
+	return "newsfeedSponsoredMessages"
+}
+
+func (t NewsfeedSponsoredMessages) MarshalJSON() ([]byte, error) {
+	type Alias NewsfeedSponsoredMessages
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "newsfeedSponsoredMessages", Alias: (*Alias)(&t)})
 }
 
 // NewSticker A sticker to be added to a sticker set
@@ -44800,13 +45403,13 @@ type SponsoredMessage struct {
 	BackgroundCustomEmojiId int64 `json:"background_custom_emoji_id,string"`
 	// Text for the message action button
 	ButtonText string `json:"button_text"`
-	// True, if the message can be reported to Telegram moderators through reportChatSponsoredMessage
+	// True, if the message can be reported to Telegram moderators through reportChatSponsoredMessage or reportNewsfeedSponsoredMessage
 	CanBeReported bool `json:"can_be_reported"`
 	// Content of the message. Currently, can only be of the types messageText, messageAnimation, messagePhoto, or messageVideo. Video messages can be viewed fullscreen. The content must be fully downloaded before the message is shown
 	Content MessageContent `json:"content"`
 	// True, if the message needs to be labeled as "recommended" instead of "sponsored"
 	IsRecommended bool `json:"is_recommended"`
-	// Message identifier; unique for the chat to which the sponsored message belongs among both ordinary and sponsored messages
+	// Message identifier; unique for the chat to which the sponsored message belongs among both ordinary and sponsored messages, or unique among all sponsored messages from the newsfeed
 	MessageId int64 `json:"message_id"`
 	// Information about the sponsor of the message
 	Sponsor *AdvertisementSponsor `json:"sponsor"`
@@ -49010,7 +49613,7 @@ func (t *SuggestedPostInfo) UnmarshalJSON(data []byte) error {
 
 // SuggestedPostPriceGram Describes price of a suggested post in TON Grams
 type SuggestedPostPriceGram struct {
-	// The amount of 1/100 of a Gram expected to be paid for the post; getOption("suggested_post_gram_cent_count_min")-getOption("suggested_post_gram_cent_count_max")
+	// The amount of 1/100 of a Gram expected to be paid for the post
 	GramCentCount int64 `json:"gram_cent_count"`
 }
 
@@ -49170,6 +49773,8 @@ type Supergroup struct {
 	IsDirectMessagesGroup bool `json:"is_direct_messages_group"`
 	// True, if the supergroup is a forum with topics
 	IsForum bool `json:"is_forum"`
+	// True, if the channel isn't shown in chat lists because the current user joined it only for the newsfeed. This field is only applicable to channels
+	IsHiddenFromChatLists bool `json:"is_hidden_from_chat_lists"`
 	// True, if the slow mode is enabled in the supergroup
 	IsSlowModeEnabled bool `json:"is_slow_mode_enabled"`
 	// True, if all users directly joining the supergroup need to be approved by supergroup administrators
@@ -51433,8 +52038,8 @@ func (t TonConnectManifestFailed) MarshalJSON() ([]byte, error) {
 
 // TonConnectManifestInfo The manifest is available
 type TonConnectManifestInfo struct {
-	// App icon in PNG or ICO format
-	Icon *Document `json:"icon"`
+	// App icon in PNG or ICO format; may be null if the dApp has no icon
+	Icon *Document `json:"icon,omitempty"`
 	// Name of the dApp
 	Name string `json:"name"`
 	// URL of the dApp
@@ -52321,6 +52926,58 @@ func (t TonWalletSecretPhrase) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "tonWalletSecretPhrase", Alias: (*Alias)(&t)})
 }
 
+// TonWalletStakingInfo Contains information about staking of TON Grams from the TON wallet of the current user
+type TonWalletStakingInfo struct {
+	// Estimated annual rate of return for the current staking round as a fraction; for example, 0.114 means 11.4% per year. The rate isn't guaranteed
+	AnnualRate float64 `json:"annual_rate"`
+	// True, if new deposits aren't accepted; staked TON Grams can still be withdrawn
+	AreDepositsClosed bool `json:"are_deposits_closed"`
+	// The part of staked_amount that can be withdrawn immediately, in the smallest units of TON Grams
+	AvailableAmount int64 `json:"available_amount,string"`
+	// True, if staking is temporarily halted; all staking operations are unavailable
+	IsHalted bool `json:"is_halted"`
+	// The amount that will be automatically received after the end of the current staking round, in the smallest units of TON Grams
+	PendingAmount int64 `json:"pending_amount,string"`
+	// Point in time (Unix timestamp) when the current staking round ends
+	RoundCloseDate int32 `json:"round_close_date"`
+	// The current value of staked TON Grams, in the smallest units of TON Grams; grows automatically as staking rewards are received
+	StakedAmount int64 `json:"staked_amount,string"`
+}
+
+func (t TonWalletStakingInfo) GetType() string {
+	return "tonWalletStakingInfo"
+}
+
+func (t TonWalletStakingInfo) MarshalJSON() ([]byte, error) {
+	type Alias TonWalletStakingInfo
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "tonWalletStakingInfo", Alias: (*Alias)(&t)})
+}
+
+// TonWalletStakingTransaction Describes a staking transaction that must be sent from the TON wallet of the current user. The transaction must be signed with the default send mode for regular transfers and sent using sendTonWalletTransaction
+type TonWalletStakingTransaction struct {
+	// Body of the message
+	Body []byte `json:"body"`
+	// Address on the TON blockchain to which the message must be sent
+	DestinationAddress string `json:"destination_address"`
+	// The amount that must be attached to the message, in the smallest units of TON Grams; must be used without any changes
+	GramAmount int64 `json:"gram_amount,string"`
+}
+
+func (t TonWalletStakingTransaction) GetType() string {
+	return "tonWalletStakingTransaction"
+}
+
+func (t TonWalletStakingTransaction) MarshalJSON() ([]byte, error) {
+	type Alias TonWalletStakingTransaction
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "tonWalletStakingTransaction", Alias: (*Alias)(&t)})
+}
+
 // TonWalletState Describes state of the wallet of the current user on the TON blockchain
 type TonWalletState struct {
 	// Address of the wallet; may be empty if none
@@ -52540,6 +53197,64 @@ func (t TonWalletTransactionTypeOnRampDeposit) MarshalJSON() ([]byte, error) {
 		TypeStr string `json:"@type"`
 		*Alias
 	}{TypeStr: "tonWalletTransactionTypeOnRampDeposit", Alias: (*Alias)(&t)})
+}
+
+// TonWalletTransactionTypeStakingDeposit TON Grams were deposited for staking
+type TonWalletTransactionTypeStakingDeposit struct {
+	// The deposited amount, in the smallest units of TON Grams; always negative
+	Amount int64 `json:"amount,string"`
+}
+
+func (t TonWalletTransactionTypeStakingDeposit) GetType() string {
+	return "tonWalletTransactionTypeStakingDeposit"
+}
+
+func (t TonWalletTransactionTypeStakingDeposit) tonWalletTransactionType() {}
+
+func (t TonWalletTransactionTypeStakingDeposit) MarshalJSON() ([]byte, error) {
+	type Alias TonWalletTransactionTypeStakingDeposit
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "tonWalletTransactionTypeStakingDeposit", Alias: (*Alias)(&t)})
+}
+
+// TonWalletTransactionTypeStakingWithdrawal Staked TON Grams were withdrawn to the wallet
+type TonWalletTransactionTypeStakingWithdrawal struct {
+	// The received amount including staking rewards, in the smallest units of TON Grams
+	Amount int64 `json:"amount,string"`
+}
+
+func (t TonWalletTransactionTypeStakingWithdrawal) GetType() string {
+	return "tonWalletTransactionTypeStakingWithdrawal"
+}
+
+func (t TonWalletTransactionTypeStakingWithdrawal) tonWalletTransactionType() {}
+
+func (t TonWalletTransactionTypeStakingWithdrawal) MarshalJSON() ([]byte, error) {
+	type Alias TonWalletTransactionTypeStakingWithdrawal
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "tonWalletTransactionTypeStakingWithdrawal", Alias: (*Alias)(&t)})
+}
+
+// TonWalletTransactionTypeStakingWithdrawalRequest A withdrawal of staked TON Grams was requested. The TON Grams will be received in a separate transaction after the end of the current staking round
+type TonWalletTransactionTypeStakingWithdrawalRequest struct {
+}
+
+func (t TonWalletTransactionTypeStakingWithdrawalRequest) GetType() string {
+	return "tonWalletTransactionTypeStakingWithdrawalRequest"
+}
+
+func (t TonWalletTransactionTypeStakingWithdrawalRequest) tonWalletTransactionType() {}
+
+func (t TonWalletTransactionTypeStakingWithdrawalRequest) MarshalJSON() ([]byte, error) {
+	type Alias TonWalletTransactionTypeStakingWithdrawalRequest
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "tonWalletTransactionTypeStakingWithdrawalRequest", Alias: (*Alias)(&t)})
 }
 
 // TonWalletTransactionTypeTelegramGiftDelisting A Telegram gift was removed from sale on the TON blockchain
@@ -54225,6 +54940,28 @@ func (t UpdateChatHasWelcomeMessages) MarshalJSON() ([]byte, error) {
 		TypeStr string `json:"@type"`
 		*Alias
 	}{TypeStr: "updateChatHasWelcomeMessages", Alias: (*Alias)(&t)})
+}
+
+// UpdateChatIsMarkedAsSpam A chat was automatically marked as spam or the mark was removed
+type UpdateChatIsMarkedAsSpam struct {
+	// Chat identifier
+	ChatId int64 `json:"chat_id"`
+	// New value of is_marked_as_spam
+	IsMarkedAsSpam bool `json:"is_marked_as_spam"`
+}
+
+func (t UpdateChatIsMarkedAsSpam) GetType() string {
+	return "updateChatIsMarkedAsSpam"
+}
+
+func (t UpdateChatIsMarkedAsSpam) update() {}
+
+func (t UpdateChatIsMarkedAsSpam) MarshalJSON() ([]byte, error) {
+	type Alias UpdateChatIsMarkedAsSpam
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "updateChatIsMarkedAsSpam", Alias: (*Alias)(&t)})
 }
 
 // UpdateChatIsMarkedAsUnread A chat was marked as unread or was read
@@ -55995,8 +56732,8 @@ func (t UpdateMessageEphemeralContent) MarshalJSON() ([]byte, error) {
 type UpdateMessageFactCheck struct {
 	// Chat identifier
 	ChatId int64 `json:"chat_id"`
-	// The new fact-check
-	FactCheck *FactCheck `json:"fact_check"`
+	// The new fact-check; may be null if none
+	FactCheck *FactCheck `json:"fact_check,omitempty"`
 	// Message identifier
 	MessageId int64 `json:"message_id"`
 }
@@ -56284,8 +57021,8 @@ type UpdateMessageSuggestedPostInfo struct {
 	ChatId int64 `json:"chat_id"`
 	// Message identifier
 	MessageId int64 `json:"message_id"`
-	// The new information about the suggested post
-	SuggestedPostInfo *SuggestedPostInfo `json:"suggested_post_info"`
+	// The new information about the suggested post; may be null if the message is no longer a suggested post
+	SuggestedPostInfo *SuggestedPostInfo `json:"suggested_post_info,omitempty"`
 }
 
 func (t UpdateMessageSuggestedPostInfo) GetType() string {
@@ -56326,6 +57063,57 @@ func (t UpdateMessageUnreadReactions) MarshalJSON() ([]byte, error) {
 		TypeStr string `json:"@type"`
 		*Alias
 	}{TypeStr: "updateMessageUnreadReactions", Alias: (*Alias)(&t)})
+}
+
+// UpdateNewBotProfileWidgetQuery A new incoming query from the profile widget of the bot; for bots only
+type UpdateNewBotProfileWidgetQuery struct {
+	// Data of the query
+	Data []byte `json:"data"`
+	// Unique query identifier
+	Id int64 `json:"id,string"`
+	// Type of the query
+	QueryType WidgetQueryType `json:"query_type"`
+	// Identifier of the user who sent the query
+	SenderUserId int64 `json:"sender_user_id"`
+	// TON wallet card of the user who sent the query; may be null if none
+	WalletCard *TonWalletCard `json:"wallet_card,omitempty"`
+}
+
+func (t UpdateNewBotProfileWidgetQuery) GetType() string {
+	return "updateNewBotProfileWidgetQuery"
+}
+
+func (t UpdateNewBotProfileWidgetQuery) update() {}
+
+func (t UpdateNewBotProfileWidgetQuery) MarshalJSON() ([]byte, error) {
+	type Alias UpdateNewBotProfileWidgetQuery
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "updateNewBotProfileWidgetQuery", Alias: (*Alias)(&t)})
+}
+
+func (t *UpdateNewBotProfileWidgetQuery) UnmarshalJSON(data []byte) error {
+	type Alias UpdateNewBotProfileWidgetQuery
+	aux := &struct {
+		QueryType json.RawMessage `json:"query_type"`
+		*Alias
+	}{
+		Alias: (*Alias)(t),
+	}
+
+	if err := json.Unmarshal(data, aux); err != nil {
+		return err
+	}
+
+	if aux.QueryType != nil {
+		v, err := UnmarshalWidgetQueryType(aux.QueryType)
+		if err != nil {
+			return err
+		}
+		t.QueryType = v
+	}
+	return nil
 }
 
 // UpdateNewBusinessCallbackQuery A new incoming callback query from a business message; for bots only
@@ -56928,6 +57716,28 @@ func (t UpdateNewPreCheckoutQuery) MarshalJSON() ([]byte, error) {
 		TypeStr string `json:"@type"`
 		*Alias
 	}{TypeStr: "updateNewPreCheckoutQuery", Alias: (*Alias)(&t)})
+}
+
+// UpdateNewsfeedReadPosition The position of the last read message in the newsfeed has changed
+type UpdateNewsfeedReadPosition struct {
+	// Identifier of the chat folder to which the newsfeed belongs; 0 for the newsfeed of all joined channels
+	ChatFolderId int32 `json:"chat_folder_id"`
+	// The new position of the last read message
+	ReadPosition *NewsfeedPosition `json:"read_position"`
+}
+
+func (t UpdateNewsfeedReadPosition) GetType() string {
+	return "updateNewsfeedReadPosition"
+}
+
+func (t UpdateNewsfeedReadPosition) update() {}
+
+func (t UpdateNewsfeedReadPosition) MarshalJSON() ([]byte, error) {
+	type Alias UpdateNewsfeedReadPosition
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "updateNewsfeedReadPosition", Alias: (*Alias)(&t)})
 }
 
 // UpdateNewShippingQuery A new incoming shipping query; for bots only. Only for invoices with a flexible price
@@ -59757,8 +60567,8 @@ type UpgradeGiftResult struct {
 	CanBeTransferred bool `json:"can_be_transferred"`
 	// Number of Telegram Stars that must be paid to drop the original details of the upgraded gift; 0 if not available
 	DropOriginalDetailsStarCount int64 `json:"drop_original_details_star_count"`
-	// The upgraded gift
-	Gift *UpgradedGift `json:"gift"`
+	// The upgraded gift; may be null for bots
+	Gift *UpgradedGift `json:"gift,omitempty"`
 	// True, if the gift is displayed on the user's or the channel's profile page
 	IsSaved bool `json:"is_saved"`
 	// Point in time (Unix timestamp) when the gift can be minted as an NFT; can be in the past
@@ -62655,6 +63465,12 @@ func UnmarshalWithClient(data []byte) (TlObject, int, string, error) {
 			return nil, 0, "", err
 		}
 		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "botProfileWidget":
+		var obj BotProfileWidget
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
 	case "botSettingAllowsUsersToCreateTopics":
 		var obj BotSettingAllowsUsersToCreateTopics
 		if err := json.Unmarshal(data, &obj); err != nil {
@@ -63113,6 +63929,12 @@ func UnmarshalWithClient(data []byte) (TlObject, int, string, error) {
 		return &obj, typeObj.ClientId, typeObj.Extra, nil
 	case "callId":
 		var obj CallId
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "callPacketRecoveryModel":
+		var obj CallPacketRecoveryModel
 		if err := json.Unmarshal(data, &obj); err != nil {
 			return nil, 0, "", err
 		}
@@ -64533,8 +65355,32 @@ func UnmarshalWithClient(data []byte) (TlObject, int, string, error) {
 			return nil, 0, "", err
 		}
 		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "communityAdministrator":
+		var obj CommunityAdministrator
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
 	case "communityAdministratorRights":
 		var obj CommunityAdministratorRights
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "communityAdministrators":
+		var obj CommunityAdministrators
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "communityBannedMember":
+		var obj CommunityBannedMember
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "communityBannedMembers":
+		var obj CommunityBannedMembers
 		if err := json.Unmarshal(data, &obj); err != nil {
 			return nil, 0, "", err
 		}
@@ -68817,6 +69663,12 @@ func UnmarshalWithClient(data []byte) (TlObject, int, string, error) {
 			return nil, 0, "", err
 		}
 		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "messageSourceNewsfeed":
+		var obj MessageSourceNewsfeed
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
 	case "messageSourceNotification":
 		var obj MessageSourceNotification
 		if err := json.Unmarshal(data, &obj); err != nil {
@@ -68837,6 +69689,12 @@ func UnmarshalWithClient(data []byte) (TlObject, int, string, error) {
 		return &obj, typeObj.ClientId, typeObj.Extra, nil
 	case "messageSourceSearch":
 		var obj MessageSourceSearch
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "messageSourceStory":
+		var obj MessageSourceStory
 		if err := json.Unmarshal(data, &obj); err != nil {
 			return nil, 0, "", err
 		}
@@ -69131,6 +69989,108 @@ func UnmarshalWithClient(data []byte) (TlObject, int, string, error) {
 		return &obj, typeObj.ClientId, typeObj.Extra, nil
 	case "newChatPrivacySettings":
 		var obj NewChatPrivacySettings
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "newsfeedActionCopyMessageLink":
+		var obj NewsfeedActionCopyMessageLink
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "newsfeedActionHideChat":
+		var obj NewsfeedActionHideChat
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "newsfeedActionOpenChat":
+		var obj NewsfeedActionOpenChat
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "newsfeedActionOpenInstantView":
+		var obj NewsfeedActionOpenInstantView
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "newsfeedActionOpenLink":
+		var obj NewsfeedActionOpenLink
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "newsfeedActionOpenMedia":
+		var obj NewsfeedActionOpenMedia
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "newsfeedActionOpenMessage":
+		var obj NewsfeedActionOpenMessage
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "newsfeedActionShareMessage":
+		var obj NewsfeedActionShareMessage
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "newsfeedInterestCategories":
+		var obj NewsfeedInterestCategories
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "newsfeedInterestCategory":
+		var obj NewsfeedInterestCategory
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "newsfeedItemInterestCategories":
+		var obj NewsfeedItemInterestCategories
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "newsfeedItemMessage":
+		var obj NewsfeedItemMessage
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "newsfeedItemMessageAlbum":
+		var obj NewsfeedItemMessageAlbum
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "newsfeedPosition":
+		var obj NewsfeedPosition
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "newsfeedRecommendation":
+		var obj NewsfeedRecommendation
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "newsfeedRecommendations":
+		var obj NewsfeedRecommendations
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "newsfeedSponsoredMessages":
+		var obj NewsfeedSponsoredMessages
 		if err := json.Unmarshal(data, &obj); err != nil {
 			return nil, 0, "", err
 		}
@@ -73965,6 +74925,18 @@ func UnmarshalWithClient(data []byte) (TlObject, int, string, error) {
 			return nil, 0, "", err
 		}
 		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "tonWalletStakingInfo":
+		var obj TonWalletStakingInfo
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "tonWalletStakingTransaction":
+		var obj TonWalletStakingTransaction
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
 	case "tonWalletState":
 		var obj TonWalletState
 		if err := json.Unmarshal(data, &obj); err != nil {
@@ -74009,6 +74981,24 @@ func UnmarshalWithClient(data []byte) (TlObject, int, string, error) {
 		return &obj, typeObj.ClientId, typeObj.Extra, nil
 	case "tonWalletTransactionTypeOnRampDeposit":
 		var obj TonWalletTransactionTypeOnRampDeposit
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "tonWalletTransactionTypeStakingDeposit":
+		var obj TonWalletTransactionTypeStakingDeposit
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "tonWalletTransactionTypeStakingWithdrawal":
+		var obj TonWalletTransactionTypeStakingWithdrawal
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "tonWalletTransactionTypeStakingWithdrawalRequest":
+		var obj TonWalletTransactionTypeStakingWithdrawalRequest
 		if err := json.Unmarshal(data, &obj); err != nil {
 			return nil, 0, "", err
 		}
@@ -74405,6 +75395,12 @@ func UnmarshalWithClient(data []byte) (TlObject, int, string, error) {
 		return &obj, typeObj.ClientId, typeObj.Extra, nil
 	case "updateChatHasWelcomeMessages":
 		var obj UpdateChatHasWelcomeMessages
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "updateChatIsMarkedAsSpam":
+		var obj UpdateChatIsMarkedAsSpam
 		if err := json.Unmarshal(data, &obj); err != nil {
 			return nil, 0, "", err
 		}
@@ -74889,6 +75885,12 @@ func UnmarshalWithClient(data []byte) (TlObject, int, string, error) {
 			return nil, 0, "", err
 		}
 		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "updateNewBotProfileWidgetQuery":
+		var obj UpdateNewBotProfileWidgetQuery
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
 	case "updateNewBusinessCallbackQuery":
 		var obj UpdateNewBusinessCallbackQuery
 		if err := json.Unmarshal(data, &obj); err != nil {
@@ -74993,6 +75995,12 @@ func UnmarshalWithClient(data []byte) (TlObject, int, string, error) {
 		return &obj, typeObj.ClientId, typeObj.Extra, nil
 	case "updateNewPreCheckoutQuery":
 		var obj UpdateNewPreCheckoutQuery
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "updateNewsfeedReadPosition":
+		var obj UpdateNewsfeedReadPosition
 		if err := json.Unmarshal(data, &obj); err != nil {
 			return nil, 0, "", err
 		}

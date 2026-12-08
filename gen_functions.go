@@ -2463,6 +2463,30 @@ func (t ClickChatSponsoredMessage) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "clickChatSponsoredMessage", Alias: (*Alias)(&t)})
 }
 
+// ClickNewsfeedSponsoredMessage Informs TDLib that the user opened the sponsored chat from a sponsored message in the newsfeed via the button, the name, the chat photo, a mention in the sponsored message text, or the media in the sponsored message
+type ClickNewsfeedSponsoredMessage struct {
+	// Pass true if the user expanded the video from the sponsored message fullscreen before the click
+	FromFullscreen bool `json:"from_fullscreen"`
+	// Pass true if the media was clicked in the sponsored message
+	IsMediaClick bool `json:"is_media_click"`
+	// Identifier of the sponsored message
+	MessageId int64 `json:"message_id"`
+}
+
+func (*ClickNewsfeedSponsoredMessage) isFunction() {}
+
+func (t ClickNewsfeedSponsoredMessage) GetType() string {
+	return "clickNewsfeedSponsoredMessage"
+}
+
+func (t ClickNewsfeedSponsoredMessage) MarshalJSON() ([]byte, error) {
+	type Alias ClickNewsfeedSponsoredMessage
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "clickNewsfeedSponsoredMessage", Alias: (*Alias)(&t)})
+}
+
 // ClickPremiumSubscriptionButton Informs TDLib that the user clicked the Premium subscription button on the Premium features screen
 type ClickPremiumSubscriptionButton struct {
 }
@@ -5043,6 +5067,50 @@ func (t EditBotMediaPreview) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "editBotMediaPreview", Alias: (*Alias)(&t)})
 }
 
+// EditBotProfileWidgetChatData Edits data of the profile widget of the bot that is specific to a user; for bots only
+type EditBotProfileWidgetChatData struct {
+	// New data of the widget that is specific to the user
+	ChatData string `json:"chat_data"`
+	// Identifier of the user
+	UserId int64 `json:"user_id"`
+}
+
+func (*EditBotProfileWidgetChatData) isFunction() {}
+
+func (t EditBotProfileWidgetChatData) GetType() string {
+	return "editBotProfileWidgetChatData"
+}
+
+func (t EditBotProfileWidgetChatData) MarshalJSON() ([]byte, error) {
+	type Alias EditBotProfileWidgetChatData
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "editBotProfileWidgetChatData", Alias: (*Alias)(&t)})
+}
+
+// EditBotProfileWidgetData Edits public data of the profile widget of the bot; for bots only
+type EditBotProfileWidgetData struct {
+	// Time during which the public data can be cached, in seconds; 5-3600. Pass 0 to keep the current value, which is 30 by default
+	CacheTime int32 `json:"cache_time"`
+	// New public data of the widget
+	PublicData string `json:"public_data"`
+}
+
+func (*EditBotProfileWidgetData) isFunction() {}
+
+func (t EditBotProfileWidgetData) GetType() string {
+	return "editBotProfileWidgetData"
+}
+
+func (t EditBotProfileWidgetData) MarshalJSON() ([]byte, error) {
+	type Alias EditBotProfileWidgetData
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "editBotProfileWidgetData", Alias: (*Alias)(&t)})
+}
+
 // EditBusinessChatLink Edits a business chat link of the current account. Requires a Telegram Business subscription. Returns the edited link
 type EditBusinessChatLink struct {
 	// The link to edit
@@ -6901,6 +6969,50 @@ func (t GetBotName) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "getBotName", Alias: (*Alias)(&t)})
 }
 
+// GetBotProfileWidgetPublicData Returns the current public data of the profile widget of a bot. Must be called only if the widget is visible on the screen and asked to poll its public data
+type GetBotProfileWidgetPublicData struct {
+	// Identifier of the bot
+	BotUserId int64 `json:"bot_user_id"`
+}
+
+func (*GetBotProfileWidgetPublicData) isFunction() {}
+
+func (t GetBotProfileWidgetPublicData) GetType() string {
+	return "getBotProfileWidgetPublicData"
+}
+
+func (t GetBotProfileWidgetPublicData) MarshalJSON() ([]byte, error) {
+	type Alias GetBotProfileWidgetPublicData
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "getBotProfileWidgetPublicData", Alias: (*Alias)(&t)})
+}
+
+// GetBotProfileWidgetQueryAnswer Sends a profile widget query to a bot and returns an answer. Returns an error with code 502 if the bot fails to answer the query before the query timeout expires
+type GetBotProfileWidgetQueryAnswer struct {
+	// Identifier of the bot
+	BotUserId int64 `json:"bot_user_id"`
+	// Data of the query
+	Data []byte `json:"data"`
+	// Type of the query
+	QueryType WidgetQueryType `json:"query_type"`
+}
+
+func (*GetBotProfileWidgetQueryAnswer) isFunction() {}
+
+func (t GetBotProfileWidgetQueryAnswer) GetType() string {
+	return "getBotProfileWidgetQueryAnswer"
+}
+
+func (t GetBotProfileWidgetQueryAnswer) MarshalJSON() ([]byte, error) {
+	type Alias GetBotProfileWidgetQueryAnswer
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "getBotProfileWidgetQueryAnswer", Alias: (*Alias)(&t)})
+}
+
 // GetBotSimilarBotCount Returns the approximate number of bots similar to the given bot
 type GetBotSimilarBotCount struct {
 	// User identifier of the target bot
@@ -7105,6 +7217,26 @@ func (t GetCallbackQueryMessage) MarshalJSON() ([]byte, error) {
 		TypeStr string `json:"@type"`
 		*Alias
 	}{TypeStr: "getCallbackQueryMessage", Alias: (*Alias)(&t)})
+}
+
+// GetCallPacketRecoveryModel Returns a model for recovery of lost packets in calls
+type GetCallPacketRecoveryModel struct {
+	// Version of the model supported by the application; currently, 1 can be passed
+	Version int32 `json:"version"`
+}
+
+func (*GetCallPacketRecoveryModel) isFunction() {}
+
+func (t GetCallPacketRecoveryModel) GetType() string {
+	return "getCallPacketRecoveryModel"
+}
+
+func (t GetCallPacketRecoveryModel) MarshalJSON() ([]byte, error) {
+	type Alias GetCallPacketRecoveryModel
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "getCallPacketRecoveryModel", Alias: (*Alias)(&t)})
 }
 
 // GetChat Returns information about a chat by its identifier. This is an offline method if the current user is not a bot
@@ -8311,6 +8443,52 @@ func (t GetCommunityAddChatRequests) MarshalJSON() ([]byte, error) {
 		TypeStr string `json:"@type"`
 		*Alias
 	}{TypeStr: "getCommunityAddChatRequests", Alias: (*Alias)(&t)})
+}
+
+// GetCommunityAdministrators Returns the list of administrators of a community; requires administrator privileges in the community
+type GetCommunityAdministrators struct {
+	// Identifier of the community
+	CommunityId int64 `json:"community_id"`
+}
+
+func (*GetCommunityAdministrators) isFunction() {}
+
+func (t GetCommunityAdministrators) GetType() string {
+	return "getCommunityAdministrators"
+}
+
+func (t GetCommunityAdministrators) MarshalJSON() ([]byte, error) {
+	type Alias GetCommunityAdministrators
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "getCommunityAdministrators", Alias: (*Alias)(&t)})
+}
+
+// GetCommunityBannedMembers Returns members banned in a community; requires can_ban_members administrator right in the community
+type GetCommunityBannedMembers struct {
+	// Identifier of the community
+	CommunityId int64 `json:"community_id"`
+	// The maximum number of members to be returned; up to 200
+	Limit int32 `json:"limit"`
+	// Number of members to skip
+	Offset int32 `json:"offset"`
+	// Query to search for
+	Query string `json:"query"`
+}
+
+func (*GetCommunityBannedMembers) isFunction() {}
+
+func (t GetCommunityBannedMembers) GetType() string {
+	return "getCommunityBannedMembers"
+}
+
+func (t GetCommunityBannedMembers) MarshalJSON() ([]byte, error) {
+	type Alias GetCommunityBannedMembers
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "getCommunityBannedMembers", Alias: (*Alias)(&t)})
 }
 
 // GetCommunityFullInfo Returns full information about a community
@@ -10971,6 +11149,72 @@ func (t GetNewChatPrivacySettings) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "getNewChatPrivacySettings", Alias: (*Alias)(&t)})
 }
 
+// GetNewsfeed Returns messages from the newsfeed in reverse chronological order. The newsfeed contains messages from all channels joined by the current user, including the channels hidden from chat lists, or only from the channels in a chat folder. Can be used only if getOption("is_newsfeed_available"). If getOption("need_premium_for_newsfeed"), then the method can be used only by Telegram Premium users
+type GetNewsfeed struct {
+	// Identifier of the chat folder from whose channels messages must be returned; pass 0 to get messages from all joined channels
+	ChatFolderId int32 `json:"chat_folder_id"`
+	// Position of the message starting from which messages must be returned; pass null to get results from the newest message. Ignored if from_read_position is true
+	FromPosition *NewsfeedPosition `json:"from_position,omitempty"`
+	// Pass true to get results starting from the position of the last read message
+	FromReadPosition bool `json:"from_read_position"`
+	// The maximum number of messages to be returned; must be positive and can't be greater than 100. If the offset is negative, then the limit must be greater than or equal to -offset. For optimal performance, the number of returned messages is chosen by the server and can be smaller than the specified limit
+	Limit int32 `json:"limit"`
+	// Specify 0 to get results from exactly the specified position or a negative number from -99 to -1 to get additionally -offset newer messages
+	Offset int32 `json:"offset"`
+}
+
+func (*GetNewsfeed) isFunction() {}
+
+func (t GetNewsfeed) GetType() string {
+	return "getNewsfeed"
+}
+
+func (t GetNewsfeed) MarshalJSON() ([]byte, error) {
+	type Alias GetNewsfeed
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "getNewsfeed", Alias: (*Alias)(&t)})
+}
+
+// GetNewsfeedInterestCategories Returns the list of interest categories, which are used to recommend messages for the newsfeed, and the categories chosen by the current user
+type GetNewsfeedInterestCategories struct {
+}
+
+func (*GetNewsfeedInterestCategories) isFunction() {}
+
+func (t GetNewsfeedInterestCategories) GetType() string {
+	return "getNewsfeedInterestCategories"
+}
+
+func (t GetNewsfeedInterestCategories) MarshalJSON() ([]byte, error) {
+	type Alias GetNewsfeedInterestCategories
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "getNewsfeedInterestCategories", Alias: (*Alias)(&t)})
+}
+
+// GetNewsfeedSponsoredMessages Returns sponsored messages to be shown in the newsfeed. If all received sponsored messages were shown, then the method must be called again to receive more sponsored messages. If no sponsored messages were received, then the method must not be called again until the newsfeed is reopened. If no sponsored message was shown before the end of the newsfeed, then the first one must be shown after the last message
+type GetNewsfeedSponsoredMessages struct {
+	// Pass true to get sponsored messages for the newsfeed returned by getRecommendedNewsfeed; pass false to get them for the newsfeed returned by getNewsfeed
+	ForRecommendations bool `json:"for_recommendations"`
+}
+
+func (*GetNewsfeedSponsoredMessages) isFunction() {}
+
+func (t GetNewsfeedSponsoredMessages) GetType() string {
+	return "getNewsfeedSponsoredMessages"
+}
+
+func (t GetNewsfeedSponsoredMessages) MarshalJSON() ([]byte, error) {
+	type Alias GetNewsfeedSponsoredMessages
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "getNewsfeedSponsoredMessages", Alias: (*Alias)(&t)})
+}
+
 // GetOauthLinkInfo Returns information about an OAuth deep link. Use checkOauthRequestMatchCode, acceptOauthRequest, or declineOauthRequest to process the link
 type GetOauthLinkInfo struct {
 	// Origin of the OAuth request if the request was received from the in-app browser; pass an empty string otherwise
@@ -11995,6 +12239,28 @@ func (t GetRecommendedChats) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "getRecommendedChats", Alias: (*Alias)(&t)})
 }
 
+// GetRecommendedNewsfeed Returns recommended messages from channels for the newsfeed. Can be used only if getOption("is_newsfeed_available"). If getOption("need_premium_for_newsfeed"), then the method can be used only by Telegram Premium users
+type GetRecommendedNewsfeed struct {
+	// The maximum number of messages to be returned; 1-200
+	Limit int32 `json:"limit"`
+	// Pass true if the user explicitly requested to refresh the recommendations
+	Refresh bool `json:"refresh"`
+}
+
+func (*GetRecommendedNewsfeed) isFunction() {}
+
+func (t GetRecommendedNewsfeed) GetType() string {
+	return "getRecommendedNewsfeed"
+}
+
+func (t GetRecommendedNewsfeed) MarshalJSON() ([]byte, error) {
+	type Alias GetRecommendedNewsfeed
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "getRecommendedNewsfeed", Alias: (*Alias)(&t)})
+}
+
 // GetRecoveryEmailAddress Returns a 2-step verification recovery email address that was previously set up. This method can be used to verify a password provided by the user
 type GetRecoveryEmailAddress struct {
 	// The 2-step verification password for the current user
@@ -12303,7 +12569,7 @@ func (t GetSpeechRecognitionLanguages) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "getSpeechRecognitionLanguages", Alias: (*Alias)(&t)})
 }
 
-// GetSpeechRecognitionModels Returns the newest models for on-device speech recognition supported by the given version of the speech recognition library, including models for speech language and voice activity detection. If the request fails or no models are returned, then built-in models or recognizeSpeech must be used instead. The method is supposed to be called after an application update, before the first on-device speech recognition, and from application settings
+// GetSpeechRecognitionModels Returns the newest models for on-device speech recognition supported by the given version of the speech recognition library, including models for speech language and voice activity detection. If the request fails or no models are returned, then built-in models or recognizeSpeech must be used instead. The method is supposed to be called after an application update, before the first on-device speech recognition, and from application settings. On-device speech recognition can be used only if getOption("can_recognize_speech") is true
 type GetSpeechRecognitionModels struct {
 	// Version of the speech recognition library built into the application; must be positive
 	Version int32 `json:"version"`
@@ -13429,6 +13695,46 @@ func (t GetTonWalletSecretPhrase) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "getTonWalletSecretPhrase", Alias: (*Alias)(&t)})
 }
 
+// GetTonWalletStakeTransaction Returns a transaction for staking of TON Grams from the TON wallet of the current user; can be used only if getOption("can_use_ton_wallet_staking"). The staked amount is 1000000000 less than the amount attached to the transaction; the rest will be returned to the wallet
+type GetTonWalletStakeTransaction struct {
+	// The amount to be attached to the transaction, in the smallest units of TON Grams; must be greater than 1000000000. Ignored if stake_all is true
+	Amount int64 `json:"amount,string"`
+	// Pass true to stake the whole balance of the wallet except the amount reserved for a future withdrawal
+	StakeAll bool `json:"stake_all"`
+}
+
+func (*GetTonWalletStakeTransaction) isFunction() {}
+
+func (t GetTonWalletStakeTransaction) GetType() string {
+	return "getTonWalletStakeTransaction"
+}
+
+func (t GetTonWalletStakeTransaction) MarshalJSON() ([]byte, error) {
+	type Alias GetTonWalletStakeTransaction
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "getTonWalletStakeTransaction", Alias: (*Alias)(&t)})
+}
+
+// GetTonWalletStakingInfo Returns information about staking of TON Grams from the TON wallet of the current user; can be used only if getOption("can_use_ton_wallet_staking"). The information may be up to 2 minutes old. The method must be called again 3-5 seconds after a staking transaction is sent
+type GetTonWalletStakingInfo struct {
+}
+
+func (*GetTonWalletStakingInfo) isFunction() {}
+
+func (t GetTonWalletStakingInfo) GetType() string {
+	return "getTonWalletStakingInfo"
+}
+
+func (t GetTonWalletStakingInfo) MarshalJSON() ([]byte, error) {
+	type Alias GetTonWalletStakingInfo
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "getTonWalletStakingInfo", Alias: (*Alias)(&t)})
+}
+
 // GetTonWalletTransaction Returns a TON wallet transaction by its identifier
 type GetTonWalletTransaction struct {
 	// Identifier of the transaction
@@ -13491,6 +13797,28 @@ func (t GetTonWalletTransactions) MarshalJSON() ([]byte, error) {
 		TypeStr string `json:"@type"`
 		*Alias
 	}{TypeStr: "getTonWalletTransactions", Alias: (*Alias)(&t)})
+}
+
+// GetTonWalletUnstakeTransaction Returns a transaction for withdrawal of staked TON Grams to the TON wallet of the current user; can be used only if getOption("can_use_ton_wallet_staking"). The withdrawn TON Grams are either received immediately or added to tonWalletStakingInfo.pending_amount and received automatically after the end of the current staking round
+type GetTonWalletUnstakeTransaction struct {
+	// The amount to withdraw, in the smallest units of TON Grams. Ignored if withdraw_all is true
+	Amount int64 `json:"amount,string"`
+	// Pass true to withdraw all staked TON Grams
+	WithdrawAll bool `json:"withdraw_all"`
+}
+
+func (*GetTonWalletUnstakeTransaction) isFunction() {}
+
+func (t GetTonWalletUnstakeTransaction) GetType() string {
+	return "getTonWalletUnstakeTransaction"
+}
+
+func (t GetTonWalletUnstakeTransaction) MarshalJSON() ([]byte, error) {
+	type Alias GetTonWalletUnstakeTransaction
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "getTonWalletUnstakeTransaction", Alias: (*Alias)(&t)})
 }
 
 // GetTopChats Returns a list of frequently used chats
@@ -14737,6 +15065,26 @@ func (t LogOut) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "logOut", Alias: (*Alias)(&t)})
 }
 
+// MarkChatAsNotSpam Removes the spam mark from a chat that was automatically marked as spam. The chat is moved to the main chat list and its notification settings are reset to the default
+type MarkChatAsNotSpam struct {
+	// Chat identifier
+	ChatId int64 `json:"chat_id"`
+}
+
+func (*MarkChatAsNotSpam) isFunction() {}
+
+func (t MarkChatAsNotSpam) GetType() string {
+	return "markChatAsNotSpam"
+}
+
+func (t MarkChatAsNotSpam) MarshalJSON() ([]byte, error) {
+	type Alias MarkChatAsNotSpam
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "markChatAsNotSpam", Alias: (*Alias)(&t)})
+}
+
 // MarkChecklistTasksAsDone Marks tasks of a checklist in a message as done or not done
 type MarkChecklistTasksAsDone struct {
 	// Identifier of the chat with the message
@@ -15645,6 +15993,28 @@ func (t ReadFilePart) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "readFilePart", Alias: (*Alias)(&t)})
 }
 
+// ReadNewsfeed Marks messages in the newsfeed as read up to the specified position
+type ReadNewsfeed struct {
+	// Identifier of the chat folder whose newsfeed is read; pass 0 to read the newsfeed of all joined channels
+	ChatFolderId int32 `json:"chat_folder_id"`
+	// Position of the last read message in the newsfeed
+	Position *NewsfeedPosition `json:"position"`
+}
+
+func (*ReadNewsfeed) isFunction() {}
+
+func (t ReadNewsfeed) GetType() string {
+	return "readNewsfeed"
+}
+
+func (t ReadNewsfeed) MarshalJSON() ([]byte, error) {
+	type Alias ReadNewsfeed
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "readNewsfeed", Alias: (*Alias)(&t)})
+}
+
 // RecognizeSpeech Recognizes speech in a video note or a voice note message
 type RecognizeSpeech struct {
 	// Identifier of the chat to which the message belongs
@@ -15667,7 +16037,7 @@ func (t RecognizeSpeech) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "recognizeSpeech", Alias: (*Alias)(&t)})
 }
 
-// RecognizeSpeechInFile Recognizes speech in an audio file and returns the recognized text; can be used only if getOption("can_recognize_speech") or speech recognition trial is available; must not be used in secret chats. The file must be in OGG format with the Opus codec and must have a size of up to 1 MB
+// RecognizeSpeechInFile Recognizes speech in an audio file and returns the recognized text; for Telegram Premium users only, unless a speech recognition trial is available; must not be used in secret chats. The file must be in OGG format with the Opus codec and must have a size of up to 1 MB
 type RecognizeSpeechInFile struct {
 	// The audio file
 	AudioFile InputFile `json:"audio_file"`
@@ -16937,6 +17307,28 @@ func (t ReportMessageReactions) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "reportMessageReactions", Alias: (*Alias)(&t)})
 }
 
+// ReportNewsfeedSponsoredMessage Reports a sponsored message from the newsfeed to Telegram moderators
+type ReportNewsfeedSponsoredMessage struct {
+	// Identifier of the sponsored message
+	MessageId int64 `json:"message_id"`
+	// Option identifier chosen by the user; leave empty for the initial request
+	OptionId []byte `json:"option_id"`
+}
+
+func (*ReportNewsfeedSponsoredMessage) isFunction() {}
+
+func (t ReportNewsfeedSponsoredMessage) GetType() string {
+	return "reportNewsfeedSponsoredMessage"
+}
+
+func (t ReportNewsfeedSponsoredMessage) MarshalJSON() ([]byte, error) {
+	type Alias ReportNewsfeedSponsoredMessage
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "reportNewsfeedSponsoredMessage", Alias: (*Alias)(&t)})
+}
+
 // ReportPhoneNumberCodeMissing Reports that the authentication code wasn't delivered via SMS to the specified phone number; for official mobile applications only
 type ReportPhoneNumberCodeMissing struct {
 	// Current mobile network code
@@ -17785,26 +18177,30 @@ func (t SearchFileDownloads) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "searchFileDownloads", Alias: (*Alias)(&t)})
 }
 
-// SearchGiftsForResale Returns upgraded gifts that can be bought from other owners using sendResoldGift or getGiftOnChainPurchaseTransaction
+// SearchGiftsForResale Returns upgraded gifts that can be bought from other owners using sendResoldGift or getGiftOnChainPurchaseTransaction. If more than one gift identifier is specified, then the rarity of the attributes in giftsForResale.models, giftsForResale.symbols, and giftsForResale.backdrops is upgradedGiftAttributeRarityPerMille with per_mille == 0 and must not be shown
 type SearchGiftsForResale struct {
-	// Attributes used to filter gifts. If multiple attributes of the same type are specified, then all of them are allowed. If no attributes of a specific type are specified, then all values for this attribute type are allowed
+	// Attributes used to filter gifts. If multiple attributes of the same type are specified, then all of them are allowed. If no attributes of a specific type are specified, then all values for this attribute type are allowed. Model attributes must not be specified if more than one gift identifier is specified
 	Attributes []UpgradedGiftAttributeId `json:"attributes"`
-	// Pass true to get only gifts suitable for crafting
+	// Pass true to get only gifts suitable for crafting; must be false if more than one gift identifier is specified, query is non-empty, or reverse_order is true
 	ForCrafting bool `json:"for_crafting"`
-	// Pass true to get gifts sold on-chain on Fragment; may be true only if getOption("can_buy_on_chain_gifts") is true. Must be false if for_crafting is true or if the gift will be bought for another user or a channel chat
+	// Pass true to get gifts sold on-chain on Fragment; may be true only if getOption("can_buy_on_chain_gifts") is true. Must be false if for_crafting is true or if the gift will be bought for another user or a channel chat. Must be false if more than one gift identifier is specified, query is non-empty, or reverse_order is true
 	ForFragment bool `json:"for_fragment"`
 	// Pass true to get gifts that can be bought using TON Grams, including gifts sold on-chain using a fixed-price sale contract if getOption("can_buy_on_chain_fixed_price_gifts") is true. The filter must be shown only if getOption("show_gift_resale_gram_filter") is true and must be selected by default if getOption("select_gift_resale_gram_filter_by_default") is true
 	ForGrams bool `json:"for_grams"`
 	// Pass true to get gifts that can be bought using Telegram Stars. If none of for_stars, for_grams, and for_fragment is true, then gifts that can be bought using Telegram Stars or TON Grams are returned, except gifts sold on-chain. The filter must be shown only if getOption("show_gift_resale_star_filter") is true and must be selected by default if getOption("select_gift_resale_star_filter_by_default") is true
 	ForStars bool `json:"for_stars"`
-	// Identifier of the regular gift that was upgraded to a unique gift
-	GiftId int64 `json:"gift_id,string"`
+	// Identifiers of the regular gifts that were upgraded to unique gifts; 1-getOption("gift_resale_search_gift_count_max") identifiers
+	GiftIds Int64Slice `json:"gift_ids"`
 	// The maximum number of gifts to return
 	Limit int32 `json:"limit"`
 	// Offset of the first entry to return as received from the previous request with the same order and attributes; use an empty string to get the first chunk of results
 	Offset string `json:"offset"`
 	// Order in which the results will be sorted
 	Order GiftForResaleOrder `json:"order"`
+	// Query to search for in names of models, symbols, and backdrops of the gifts; may be empty to return all gifts
+	Query string `json:"query,omitempty"`
+	// Pass true to sort the results in the reverse order
+	ReverseOrder bool `json:"reverse_order"`
 }
 
 func (*SearchGiftsForResale) isFunction() {}
@@ -18137,6 +18533,28 @@ func (t SearchRecentlyFoundChats) MarshalJSON() ([]byte, error) {
 		TypeStr string `json:"@type"`
 		*Alias
 	}{TypeStr: "searchRecentlyFoundChats", Alias: (*Alias)(&t)})
+}
+
+// SearchRecommendedNewsfeed Returns recommended messages from channels for the newsfeed that are relevant to a query. Can be used only if getOption("is_newsfeed_available"). If getOption("need_premium_for_newsfeed"), then the method can be used only by Telegram Premium users
+type SearchRecommendedNewsfeed struct {
+	// The maximum number of messages to be returned; 1-200
+	Limit int32 `json:"limit"`
+	// Query to search for; must be non-empty
+	Query string `json:"query"`
+}
+
+func (*SearchRecommendedNewsfeed) isFunction() {}
+
+func (t SearchRecommendedNewsfeed) GetType() string {
+	return "searchRecommendedNewsfeed"
+}
+
+func (t SearchRecommendedNewsfeed) MarshalJSON() ([]byte, error) {
+	type Alias SearchRecommendedNewsfeed
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "searchRecommendedNewsfeed", Alias: (*Alias)(&t)})
 }
 
 // SearchSavedMessages Searches for messages tagged by the given reaction and with the given words in the Saved Messages chat; for Telegram Premium users only. Returns the results in reverse chronological order, i.e., in order of decreasing message.id. For optimal performance, the number of returned messages is chosen by TDLib and can be smaller than the specified limit
@@ -18741,7 +19159,7 @@ func (t SendGift) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "sendGift", Alias: (*Alias)(&t)})
 }
 
-// SendGiftOnChainPurchaseOffer Sends an on-chain offer to purchase an upgraded gift for TON Grams; can be used only if getOption("can_use_ton_wallet"). Returns the transaction that must be sent from the TON wallet of the current user to create the offer. The offer is created only after the transaction is executed on the TON blockchain
+// SendGiftOnChainPurchaseOffer Sends an on-chain offer to purchase an upgraded gift for TON Grams; can be used only if getOption("can_use_ton_wallet") and getOption("can_send_on_chain_gift_purchase_offers"). Returns the transaction that must be sent from the TON wallet of the current user to create the offer. The offer is created only after the transaction is executed on the TON blockchain
 type SendGiftOnChainPurchaseOffer struct {
 	// Duration of the offer, in seconds; must be one of 21600, 43200, 86400, 129600, 172800, or 259200
 	Duration int32 `json:"duration"`
@@ -18913,12 +19331,16 @@ type SendMessageViewMetrics struct {
 	ActiveTimeInViewMs int32 `json:"active_time_in_view_ms"`
 	// Chat identifier
 	ChatId int64 `json:"chat_id"`
-	// The ratio of the post height to the viewport height in 1/1000 fractions
+	// The ratio of the full message height to the viewport height in 1/1000 fractions, even for message previews; 0 if the full message height is unknown
 	HeightToViewportRatioPerMille int32 `json:"height_to_viewport_ratio_per_mille"`
 	// The identifier of the message being viewed
 	MessageId int64 `json:"message_id"`
-	// The ratio of the viewed post height to the full post height in 1/1000 fractions; 0-1000
+	// The newsfeed recommendation that led to the message view; pass null if the view isn't related to a recommendation
+	Recommendation *NewsfeedRecommendation `json:"recommendation,omitempty"`
+	// The ratio of the viewed message height to the full message height in 1/1000 fractions; 0-1000; 0 if the full message height is unknown
 	SeenRangeRatioPerMille int32 `json:"seen_range_ratio_per_mille"`
+	// Source of the message view; pass null if unknown
+	Source MessageSource `json:"source,omitempty"`
 	// The amount of time the message was seen by at least 1 pixel, in milliseconds
 	TimeInViewMs int32 `json:"time_in_view_ms"`
 }
@@ -18935,6 +19357,36 @@ func (t SendMessageViewMetrics) MarshalJSON() ([]byte, error) {
 		TypeStr string `json:"@type"`
 		*Alias
 	}{TypeStr: "sendMessageViewMetrics", Alias: (*Alias)(&t)})
+}
+
+// SendNewsfeedEvent Informs TDLib about an action with a message or a chat from the newsfeed that can't be observed by the server
+type SendNewsfeedEvent struct {
+	// The action
+	Action NewsfeedAction `json:"action"`
+	// Identifier of the channel chat
+	ChatId int64 `json:"chat_id"`
+	// Duration of the action, in milliseconds; for example, the time before returning to the app after a link was opened or the duration of media viewing; 0 if unknown
+	DurationMs int32 `json:"duration_ms"`
+	// Identifier of the message; pass 0 for newsfeedActionHideChat and newsfeedActionOpenChat if the action isn't related to a message
+	MessageId int64 `json:"message_id"`
+	// The newsfeed recommendation that led to the action; pass null if the action isn't related to a recommendation
+	Recommendation *NewsfeedRecommendation `json:"recommendation,omitempty"`
+	// Source of the action; pass null if unknown
+	Source MessageSource `json:"source,omitempty"`
+}
+
+func (*SendNewsfeedEvent) isFunction() {}
+
+func (t SendNewsfeedEvent) GetType() string {
+	return "sendNewsfeedEvent"
+}
+
+func (t SendNewsfeedEvent) MarshalJSON() ([]byte, error) {
+	type Alias SendNewsfeedEvent
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "sendNewsfeedEvent", Alias: (*Alias)(&t)})
 }
 
 // SendPassportAuthorizationForm Sends a Telegram Passport authorization form, effectively sharing data with the service. This method must be called after getPassportAuthorizationFormAvailableElements if some previously available elements are going to be reused
@@ -19195,7 +19647,7 @@ func (t SendTonConnectSessionConnectResult) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "sendTonConnectSessionConnectResult", Alias: (*Alias)(&t)})
 }
 
-// SendTonWalletTransaction Sends a transaction signed by the application from the TON wallet of the current user without adding a message about it to any chat; can be used only if getOption("can_use_ton_wallet"). Use the method to send transactions described by upgradedGiftDepositInfo, giftOnChainPurchaseOfferTransaction, and GiftOnChainSaleTransaction objects
+// SendTonWalletTransaction Sends a transaction signed by the application from the TON wallet of the current user without adding a message about it to any chat; can be used only if getOption("can_use_ton_wallet"). Use the method to send transactions described by GiftOnChainSaleTransaction, giftOnChainPurchaseOfferTransaction, tonWalletStakingTransaction, and upgradedGiftDepositInfo objects
 type SendTonWalletTransaction struct {
 	// Serialized signed data for a gasless transaction; pass an empty string to force a regular transaction
 	GaslessTransactionData []byte `json:"gasless_transaction_data"`
@@ -20589,6 +21041,30 @@ func (t SetCommands) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "setCommands", Alias: (*Alias)(&t)})
 }
 
+// SetCommunityMemberAdministratorRights Changes administrator rights of a user in a community; requires can_promote_members administrator right in the community
+type SetCommunityMemberAdministratorRights struct {
+	// Identifier of the community
+	CommunityId int64 `json:"community_id"`
+	// New administrator rights of the user; pass null or rights with all fields set to false to demote the user
+	Rights *CommunityAdministratorRights `json:"rights,omitempty"`
+	// Identifier of the user
+	UserId int64 `json:"user_id"`
+}
+
+func (*SetCommunityMemberAdministratorRights) isFunction() {}
+
+func (t SetCommunityMemberAdministratorRights) GetType() string {
+	return "setCommunityMemberAdministratorRights"
+}
+
+func (t SetCommunityMemberAdministratorRights) MarshalJSON() ([]byte, error) {
+	type Alias SetCommunityMemberAdministratorRights
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "setCommunityMemberAdministratorRights", Alias: (*Alias)(&t)})
+}
+
 // SetCommunityName Changes the name of the given community; requires can_change_info administrator right in the community
 type SetCommunityName struct {
 	// Identifier of the community
@@ -21497,6 +21973,50 @@ func (t SetNewChatPrivacySettings) MarshalJSON() ([]byte, error) {
 		TypeStr string `json:"@type"`
 		*Alias
 	}{TypeStr: "setNewChatPrivacySettings", Alias: (*Alias)(&t)})
+}
+
+// SetNewsfeedInterestCategories Changes the list of interest categories chosen by the current user, which are used to recommend messages for the newsfeed
+type SetNewsfeedInterestCategories struct {
+	// Identifiers of the chosen interest categories; replaces the previously chosen categories
+	CategoryIds []int32 `json:"category_ids"`
+}
+
+func (*SetNewsfeedInterestCategories) isFunction() {}
+
+func (t SetNewsfeedInterestCategories) GetType() string {
+	return "setNewsfeedInterestCategories"
+}
+
+func (t SetNewsfeedInterestCategories) MarshalJSON() ([]byte, error) {
+	type Alias SetNewsfeedInterestCategories
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "setNewsfeedInterestCategories", Alias: (*Alias)(&t)})
+}
+
+// SetNewsfeedMessageInterest Informs the server whether a recommended message from the newsfeed is interesting to the current user. The information is used to improve recommendations
+type SetNewsfeedMessageInterest struct {
+	// Identifier of the channel chat that sent the message
+	ChatId int64 `json:"chat_id"`
+	// Pass true if the message is interesting to the user; pass false if the message isn't interesting to the user
+	IsInteresting bool `json:"is_interesting"`
+	// Identifier of the message
+	MessageId int64 `json:"message_id"`
+}
+
+func (*SetNewsfeedMessageInterest) isFunction() {}
+
+func (t SetNewsfeedMessageInterest) GetType() string {
+	return "setNewsfeedMessageInterest"
+}
+
+func (t SetNewsfeedMessageInterest) MarshalJSON() ([]byte, error) {
+	type Alias SetNewsfeedMessageInterest
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "setNewsfeedMessageInterest", Alias: (*Alias)(&t)})
 }
 
 // SetOption Sets the value of an option. (Check the list of available options on https://core.telegram.org/tdlib/options.) Only writable options can be set. Can be called before authorization
@@ -23393,6 +23913,28 @@ func (t ToggleChatHasProtectedContent) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "toggleChatHasProtectedContent", Alias: (*Alias)(&t)})
 }
 
+// ToggleChatIsHiddenFromChatLists Changes whether a channel chat is hidden from chat lists, so that its messages are shown only in the newsfeed. Can be used to join a channel to show it only in the newsfeed. Can be used only if getOption("is_newsfeed_available"). If getOption("need_premium_for_newsfeed"), then the method can be used only by Telegram Premium users
+type ToggleChatIsHiddenFromChatLists struct {
+	// Chat identifier of the channel
+	ChatId int64 `json:"chat_id"`
+	// Pass true to hide the channel from chat lists; pass false to show it in chat lists
+	IsHiddenFromChatLists bool `json:"is_hidden_from_chat_lists"`
+}
+
+func (*ToggleChatIsHiddenFromChatLists) isFunction() {}
+
+func (t ToggleChatIsHiddenFromChatLists) GetType() string {
+	return "toggleChatIsHiddenFromChatLists"
+}
+
+func (t ToggleChatIsHiddenFromChatLists) MarshalJSON() ([]byte, error) {
+	type Alias ToggleChatIsHiddenFromChatLists
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "toggleChatIsHiddenFromChatLists", Alias: (*Alias)(&t)})
+}
+
 // ToggleChatIsMarkedAsUnread Changes the marked as unread state of a chat
 type ToggleChatIsMarkedAsUnread struct {
 	// Chat identifier
@@ -24609,6 +25151,26 @@ func (t ViewMessages) MarshalJSON() ([]byte, error) {
 		TypeStr string `json:"@type"`
 		*Alias
 	}{TypeStr: "viewMessages", Alias: (*Alias)(&t)})
+}
+
+// ViewNewsfeedSponsoredMessage Informs TDLib that the user viewed a sponsored message from the newsfeed
+type ViewNewsfeedSponsoredMessage struct {
+	// Identifier of the sponsored message
+	MessageId int64 `json:"message_id"`
+}
+
+func (*ViewNewsfeedSponsoredMessage) isFunction() {}
+
+func (t ViewNewsfeedSponsoredMessage) GetType() string {
+	return "viewNewsfeedSponsoredMessage"
+}
+
+func (t ViewNewsfeedSponsoredMessage) MarshalJSON() ([]byte, error) {
+	type Alias ViewNewsfeedSponsoredMessage
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "viewNewsfeedSponsoredMessage", Alias: (*Alias)(&t)})
 }
 
 // ViewPremiumFeature Informs TDLib that the user viewed detailed information about a Premium feature on the Premium features screen
