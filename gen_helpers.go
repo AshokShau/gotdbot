@@ -833,6 +833,11 @@ func (c *Chat) LoadDirectMessagesTopics(client *Client, limit int32) error {
 	return client.LoadDirectMessagesChatTopics(c.Id, limit)
 }
 
+// MarkAsNotSpam Removes the spam mark from a chat that was automatically marked as spam. The chat is moved to the main chat list and its notification settings are reset to the default
+func (c *Chat) MarkAsNotSpam(client *Client) error {
+	return client.MarkChatAsNotSpam(c.Id)
+}
+
 // MarkChecklistTasksAsDone Marks tasks of a checklist in a message as done or not done
 func (c *Chat) MarkChecklistTasksAsDone(client *Client, markedAsDoneTaskIds []int32, markedAsNotDoneTaskIds []int32, messageId int64) error {
 	return client.MarkChecklistTasksAsDone(c.Id, markedAsDoneTaskIds, markedAsNotDoneTaskIds, messageId)
@@ -1099,8 +1104,13 @@ func (c *Chat) SendMessageAlbum(client *Client, inputMessageContents []InputMess
 }
 
 // SendMessageViewMetrics Informs TDLib about details of a message view by the user from a chat, a message thread, or a forum topic history. The method must be called if the message wasn't seen for more than 300 milliseconds, the viewport was destroyed, or the total view duration exceeded 5 minutes
-func (c *Chat) SendMessageViewMetrics(client *Client, activeTimeInViewMs int32, heightToViewportRatioPerMille int32, messageId int64, seenRangeRatioPerMille int32, timeInViewMs int32) error {
-	return client.SendMessageViewMetrics(activeTimeInViewMs, c.Id, heightToViewportRatioPerMille, messageId, seenRangeRatioPerMille, timeInViewMs)
+func (c *Chat) SendMessageViewMetrics(client *Client, activeTimeInViewMs int32, heightToViewportRatioPerMille int32, messageId int64, seenRangeRatioPerMille int32, timeInViewMs int32, opts *SendMessageViewMetricsOpts) error {
+	return client.SendMessageViewMetrics(activeTimeInViewMs, c.Id, heightToViewportRatioPerMille, messageId, seenRangeRatioPerMille, timeInViewMs, opts)
+}
+
+// SendNewsfeedEvent Informs TDLib about an action with a message or a chat from the newsfeed that can't be observed by the server
+func (c *Chat) SendNewsfeedEvent(client *Client, action NewsfeedAction, durationMs int32, messageId int64, opts *SendNewsfeedEventOpts) error {
+	return client.SendNewsfeedEvent(action, c.Id, durationMs, messageId, opts)
 }
 
 // SendQuickReplyShortcutMessages Sends messages from a quick reply shortcut. Requires a Telegram Business subscription. Can't be used to send paid messages
@@ -1278,6 +1288,11 @@ func (c *Chat) SetMessageReactions(client *Client, messageId int64, reactionType
 	return client.SetMessageReactions(c.Id, messageId, reactionTypes, opts)
 }
 
+// SetNewsfeedMessageInterest Informs the server whether a recommended message from the newsfeed is interesting to the current user. The information is used to improve recommendations
+func (c *Chat) SetNewsfeedMessageInterest(client *Client, messageId int64, opts *SetNewsfeedMessageInterestOpts) error {
+	return client.SetNewsfeedMessageInterest(c.Id, messageId, opts)
+}
+
 // SetPaidMessageReactionType Changes the type of the paid message reaction of the current user on a message. The message must have a paid reaction added by the current user
 func (c *Chat) SetPaidMessageReactionType(client *Client, messageId int64, typeField PaidReactionType) error {
 	return client.SetPaidMessageReactionType(c.Id, messageId, typeField)
@@ -1356,6 +1371,11 @@ func (c *Chat) ToggleGiftNotifications(client *Client, opts *ToggleChatGiftNotif
 // ToggleHasProtectedContent Changes the ability of users to save, forward, or copy chat content. Requires owner privileges in basic groups, supergroups, and channels. Requires Telegram Premium to enable protected content in private chats. Not available in Saved Messages and private chats with bots or support accounts
 func (c *Chat) ToggleHasProtectedContent(client *Client, opts *ToggleChatHasProtectedContentOpts) error {
 	return client.ToggleChatHasProtectedContent(c.Id, opts)
+}
+
+// ToggleIsHiddenFromChatLists Changes whether a channel chat is hidden from chat lists, so that its messages are shown only in the newsfeed. Can be used to join a channel to show it only in the newsfeed. Can be used only if getOption("is_newsfeed_available"). If getOption("need_premium_for_newsfeed"), then the method can be used only by Telegram Premium users
+func (c *Chat) ToggleIsHiddenFromChatLists(client *Client, opts *ToggleChatIsHiddenFromChatListsOpts) (ChatJoinResult, error) {
+	return client.ToggleChatIsHiddenFromChatLists(c.Id, opts)
 }
 
 // ToggleIsMarkedAsUnread Changes the marked as unread state of a chat
@@ -1596,6 +1616,11 @@ func (m *Message) ClickAnimatedEmoji(client *Client) (*Sticker, error) {
 // ClickChatSponsored Informs TDLib that the user opened the sponsored chat via the button, the name, the chat photo, a mention in the sponsored message text, or the media in the sponsored message
 func (m *Message) ClickChatSponsored(client *Client, opts *ClickChatSponsoredMessageOpts) error {
 	return client.ClickChatSponsoredMessage(m.ChatId, m.Id, opts)
+}
+
+// ClickNewsfeedSponsored Informs TDLib that the user opened the sponsored chat from a sponsored message in the newsfeed via the button, the name, the chat photo, a mention in the sponsored message text, or the media in the sponsored message
+func (m *Message) ClickNewsfeedSponsored(client *Client, opts *ClickNewsfeedSponsoredMessageOpts) error {
+	return client.ClickNewsfeedSponsoredMessage(m.Id, opts)
 }
 
 // CommitPendingPaidReactions Applies all pending paid reactions on a message
@@ -1908,14 +1933,24 @@ func (m *Message) ReportReactions(client *Client) error {
 	return client.ReportMessageReactions(m.ChatId, m.Id, m.SenderId)
 }
 
+// ReportNewsfeedSponsored Reports a sponsored message from the newsfeed to Telegram moderators
+func (m *Message) ReportNewsfeedSponsored(client *Client, optionId []byte) (ReportSponsoredResult, error) {
+	return client.ReportNewsfeedSponsoredMessage(m.Id, optionId)
+}
+
 // ReportSupergroupAntiSpamFalsePositive Reports a false deletion of a message by aggressive anti-spam checks; requires administrator rights in the supergroup. Can be called only for messages from chatEventMessageDeleted with can_report_anti_spam_false_positive == true
 func (m *Message) ReportSupergroupAntiSpamFalsePositive(client *Client, supergroupId int64) error {
 	return client.ReportSupergroupAntiSpamFalsePositive(m.Id, supergroupId)
 }
 
 // SendViewMetrics Informs TDLib about details of a message view by the user from a chat, a message thread, or a forum topic history. The method must be called if the message wasn't seen for more than 300 milliseconds, the viewport was destroyed, or the total view duration exceeded 5 minutes
-func (m *Message) SendViewMetrics(client *Client, activeTimeInViewMs int32, heightToViewportRatioPerMille int32, seenRangeRatioPerMille int32, timeInViewMs int32) error {
-	return client.SendMessageViewMetrics(activeTimeInViewMs, m.ChatId, heightToViewportRatioPerMille, m.Id, seenRangeRatioPerMille, timeInViewMs)
+func (m *Message) SendViewMetrics(client *Client, activeTimeInViewMs int32, heightToViewportRatioPerMille int32, seenRangeRatioPerMille int32, timeInViewMs int32, opts *SendMessageViewMetricsOpts) error {
+	return client.SendMessageViewMetrics(activeTimeInViewMs, m.ChatId, heightToViewportRatioPerMille, m.Id, seenRangeRatioPerMille, timeInViewMs, opts)
+}
+
+// SendNewsfeedEvent Informs TDLib about an action with a message or a chat from the newsfeed that can't be observed by the server
+func (m *Message) SendNewsfeedEvent(client *Client, action NewsfeedAction, durationMs int32, opts *SendNewsfeedEventOpts) error {
+	return client.SendNewsfeedEvent(action, m.ChatId, durationMs, m.Id, opts)
 }
 
 // SetBusinessIsPinned Pins or unpins a message sent on behalf of a business account; for bots only
@@ -1936,6 +1971,11 @@ func (m *Message) SetFactCheck(client *Client, opts *SetMessageFactCheckOpts) er
 // SetReactions Sets reactions on a message; for bots only
 func (m *Message) SetReactions(client *Client, reactionTypes []ReactionType, opts *SetMessageReactionsOpts) error {
 	return client.SetMessageReactions(m.ChatId, m.Id, reactionTypes, opts)
+}
+
+// SetNewsfeedInterest Informs the server whether a recommended message from the newsfeed is interesting to the current user. The information is used to improve recommendations
+func (m *Message) SetNewsfeedInterest(client *Client, opts *SetNewsfeedMessageInterestOpts) error {
+	return client.SetNewsfeedMessageInterest(m.ChatId, m.Id, opts)
 }
 
 // SetPaidReactionType Changes the type of the paid message reaction of the current user on a message. The message must have a paid reaction added by the current user
@@ -1976,6 +2016,11 @@ func (m *Message) TranslateText(client *Client, toLanguageCode string, opts *Tra
 // UnpinChat Removes a pinned message from a chat; requires can_pin_messages member right if the chat is a basic group or supergroup, or can_edit_messages administrator right if the chat is a channel
 func (m *Message) UnpinChat(client *Client) error {
 	return client.UnpinChatMessage(m.ChatId, m.Id)
+}
+
+// ViewNewsfeedSponsored Informs TDLib that the user viewed a sponsored message from the newsfeed
+func (m *Message) ViewNewsfeedSponsored(client *Client) error {
+	return client.ViewNewsfeedSponsoredMessage(m.Id)
 }
 
 // Get Returns information about a file by its remote identifier. This is an offline method. Can be used to register a URL as a file for further uploading or sending as a message. Even if the request succeeds, the file can be used only if it is still accessible to the user. For example, if the file is from a message, then the message must not be deleted and must be accessible to the user. If the file database is disabled, then the corresponding object with the file must be preloaded by the application
@@ -2036,6 +2081,11 @@ func (u *User) CreatePrivateChat(client *Client, opts *CreatePrivateChatOpts) (*
 // CreateTonWallet Creates a TON wallet for the specified regular user; can be used only if getOption("can_use_ton_wallet"). The current user must have a positive TON wallet balance
 func (u *User) CreateTonWallet(client *Client) (*UserTonWalletAddress, error) {
 	return client.CreateUserTonWallet(u.Id)
+}
+
+// EditBotProfileWidgetChatData Edits data of the profile widget of the bot that is specific to a user; for bots only
+func (u *User) EditBotProfileWidgetChatData(client *Client, chatData string) error {
+	return client.EditBotProfileWidgetChatData(chatData, u.Id)
 }
 
 // EditStarSubscription Cancels or re-enables a Telegram Star subscription for a user; for bots only
@@ -2156,6 +2206,11 @@ func (u *User) SendTonWalletTransfer(client *Client, address string, amount int6
 // SetChatMemberTag Changes the tag or custom title of a chat member; requires can_manage_tags administrator right to change the tag of other users; for basic groups and supergroups only
 func (u *User) SetChatMemberTag(client *Client, chatId int64, tag string) error {
 	return client.SetChatMemberTag(chatId, tag, u.Id)
+}
+
+// SetCommunityMemberAdministratorRights Changes administrator rights of a user in a community; requires can_promote_members administrator right in the community
+func (u *User) SetCommunityMemberAdministratorRights(client *Client, communityId int64, opts *SetCommunityMemberAdministratorRightsOpts) error {
+	return client.SetCommunityMemberAdministratorRights(communityId, u.Id, opts)
 }
 
 // SetGameScore Updates the game score of the specified user in the game; for bots only

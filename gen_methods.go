@@ -1278,6 +1278,19 @@ func (c *Client) ClickChatSponsoredMessage(chatId int64, messageId int64, opts *
 	return err
 }
 
+// ClickNewsfeedSponsoredMessage Informs TDLib that the user opened the sponsored chat from a sponsored message in the newsfeed via the button, the name, the chat photo, a mention in the sponsored message text, or the media in the sponsored message
+func (c *Client) ClickNewsfeedSponsoredMessage(messageId int64, opts *ClickNewsfeedSponsoredMessageOpts) error {
+	req := &ClickNewsfeedSponsoredMessage{
+		MessageId: messageId,
+	}
+	if opts != nil {
+		req.FromFullscreen = opts.FromFullscreen
+		req.IsMediaClick = opts.IsMediaClick
+	}
+	_, err := c.Send(req)
+	return err
+}
+
 // ClickPremiumSubscriptionButton Informs TDLib that the user clicked the Premium subscription button on the Premium features screen
 func (c *Client) ClickPremiumSubscriptionButton() error {
 	req := &ClickPremiumSubscriptionButton{}
@@ -2618,6 +2631,26 @@ func (c *Client) EditBotMediaPreview(botUserId int64, content InputStoryContent,
 	return responseAs[*BotMediaPreview](resp)
 }
 
+// EditBotProfileWidgetChatData Edits data of the profile widget of the bot that is specific to a user; for bots only
+func (c *Client) EditBotProfileWidgetChatData(chatData string, userId int64) error {
+	req := &EditBotProfileWidgetChatData{
+		ChatData: chatData,
+		UserId:   userId,
+	}
+	_, err := c.Send(req)
+	return err
+}
+
+// EditBotProfileWidgetData Edits public data of the profile widget of the bot; for bots only
+func (c *Client) EditBotProfileWidgetData(cacheTime int32, publicData string) error {
+	req := &EditBotProfileWidgetData{
+		CacheTime:  cacheTime,
+		PublicData: publicData,
+	}
+	_, err := c.Send(req)
+	return err
+}
+
 // EditBusinessChatLink Edits a business chat link of the current account. Requires a Telegram Business subscription. Returns the edited link
 func (c *Client) EditBusinessChatLink(link string, linkInfo *InputBusinessChatLink) (*BusinessChatLink, error) {
 	req := &EditBusinessChatLink{
@@ -3700,6 +3733,32 @@ func (c *Client) GetBotName(botUserId int64, opts *GetBotNameOpts) (*Text, error
 	return responseAs[*Text](resp)
 }
 
+// GetBotProfileWidgetPublicData Returns the current public data of the profile widget of a bot. Must be called only if the widget is visible on the screen and asked to poll its public data
+func (c *Client) GetBotProfileWidgetPublicData(botUserId int64) (*WidgetPublicData, error) {
+	req := &GetBotProfileWidgetPublicData{
+		BotUserId: botUserId,
+	}
+	resp, err := c.Send(req)
+	if err != nil {
+		return nil, err
+	}
+	return responseAs[*WidgetPublicData](resp)
+}
+
+// GetBotProfileWidgetQueryAnswer Sends a profile widget query to a bot and returns an answer. Returns an error with code 502 if the bot fails to answer the query before the query timeout expires
+func (c *Client) GetBotProfileWidgetQueryAnswer(botUserId int64, data []byte, queryType WidgetQueryType) (*WidgetQueryAnswer, error) {
+	req := &GetBotProfileWidgetQueryAnswer{
+		BotUserId: botUserId,
+		Data:      data,
+		QueryType: queryType,
+	}
+	resp, err := c.Send(req)
+	if err != nil {
+		return nil, err
+	}
+	return responseAs[*WidgetQueryAnswer](resp)
+}
+
 // GetBotSimilarBotCount Returns the approximate number of bots similar to the given bot
 func (c *Client) GetBotSimilarBotCount(botUserId int64, opts *GetBotSimilarBotCountOpts) (*Count, error) {
 	req := &GetBotSimilarBotCount{
@@ -3821,6 +3880,18 @@ func (c *Client) GetCallbackQueryMessage(callbackQueryId int64, chatId int64, me
 		return nil, err
 	}
 	return responseAs[*Message](resp)
+}
+
+// GetCallPacketRecoveryModel Returns a model for recovery of lost packets in calls
+func (c *Client) GetCallPacketRecoveryModel(version int32) (*CallPacketRecoveryModel, error) {
+	req := &GetCallPacketRecoveryModel{
+		Version: version,
+	}
+	resp, err := c.Send(req)
+	if err != nil {
+		return nil, err
+	}
+	return responseAs[*CallPacketRecoveryModel](resp)
 }
 
 // GetChat Returns information about a chat by its identifier. This is an offline method if the current user is not a bot
@@ -4572,6 +4643,33 @@ func (c *Client) GetCommunityAddChatRequests(communityId int64, limit int32, off
 		return nil, err
 	}
 	return responseAs[*CommunityAddChatRequests](resp)
+}
+
+// GetCommunityAdministrators Returns the list of administrators of a community; requires administrator privileges in the community
+func (c *Client) GetCommunityAdministrators(communityId int64) (*CommunityAdministrators, error) {
+	req := &GetCommunityAdministrators{
+		CommunityId: communityId,
+	}
+	resp, err := c.Send(req)
+	if err != nil {
+		return nil, err
+	}
+	return responseAs[*CommunityAdministrators](resp)
+}
+
+// GetCommunityBannedMembers Returns members banned in a community; requires can_ban_members administrator right in the community
+func (c *Client) GetCommunityBannedMembers(communityId int64, limit int32, offset int32, query string) (*CommunityBannedMembers, error) {
+	req := &GetCommunityBannedMembers{
+		CommunityId: communityId,
+		Limit:       limit,
+		Offset:      offset,
+		Query:       query,
+	}
+	resp, err := c.Send(req)
+	if err != nil {
+		return nil, err
+	}
+	return responseAs[*CommunityBannedMembers](resp)
 }
 
 // GetCommunityFullInfo Returns full information about a community
@@ -6176,6 +6274,46 @@ func (c *Client) GetNewChatPrivacySettings() (*NewChatPrivacySettings, error) {
 	return responseAs[*NewChatPrivacySettings](resp)
 }
 
+// GetNewsfeed Returns messages from the newsfeed in reverse chronological order. The newsfeed contains messages from all channels joined by the current user, including the channels hidden from chat lists, or only from the channels in a chat folder. Can be used only if getOption("is_newsfeed_available"). If getOption("need_premium_for_newsfeed"), then the method can be used only by Telegram Premium users
+func (c *Client) GetNewsfeed(chatFolderId int32, limit int32, offset int32, opts *GetNewsfeedOpts) (*Messages, error) {
+	req := &GetNewsfeed{
+		ChatFolderId: chatFolderId,
+		Limit:        limit,
+		Offset:       offset,
+	}
+	if opts != nil {
+		req.FromPosition = opts.FromPosition
+		req.FromReadPosition = opts.FromReadPosition
+	}
+	resp, err := c.Send(req)
+	if err != nil {
+		return nil, err
+	}
+	return responseAs[*Messages](resp)
+}
+
+// GetNewsfeedInterestCategories Returns the list of interest categories, which are used to recommend messages for the newsfeed, and the categories chosen by the current user
+func (c *Client) GetNewsfeedInterestCategories() (*NewsfeedInterestCategories, error) {
+	req := &GetNewsfeedInterestCategories{}
+	resp, err := c.Send(req)
+	if err != nil {
+		return nil, err
+	}
+	return responseAs[*NewsfeedInterestCategories](resp)
+}
+
+// GetNewsfeedSponsoredMessages Returns sponsored messages to be shown in the newsfeed. If all received sponsored messages were shown, then the method must be called again to receive more sponsored messages. If no sponsored messages were received, then the method must not be called again until the newsfeed is reopened. If no sponsored message was shown before the end of the newsfeed, then the first one must be shown after the last message
+func (c *Client) GetNewsfeedSponsoredMessages(forRecommendations bool) (*NewsfeedSponsoredMessages, error) {
+	req := &GetNewsfeedSponsoredMessages{
+		ForRecommendations: forRecommendations,
+	}
+	resp, err := c.Send(req)
+	if err != nil {
+		return nil, err
+	}
+	return responseAs[*NewsfeedSponsoredMessages](resp)
+}
+
 // GetOauthLinkInfo Returns information about an OAuth deep link. Use checkOauthRequestMatchCode, acceptOauthRequest, or declineOauthRequest to process the link
 func (c *Client) GetOauthLinkInfo(url string, opts *GetOauthLinkInfoOpts) (*OauthLinkInfo, error) {
 	req := &GetOauthLinkInfo{
@@ -6789,6 +6927,21 @@ func (c *Client) GetRecommendedChats() (*Chats, error) {
 	return responseAs[*Chats](resp)
 }
 
+// GetRecommendedNewsfeed Returns recommended messages from channels for the newsfeed. Can be used only if getOption("is_newsfeed_available"). If getOption("need_premium_for_newsfeed"), then the method can be used only by Telegram Premium users
+func (c *Client) GetRecommendedNewsfeed(limit int32, opts *GetRecommendedNewsfeedOpts) (*NewsfeedRecommendations, error) {
+	req := &GetRecommendedNewsfeed{
+		Limit: limit,
+	}
+	if opts != nil {
+		req.Refresh = opts.Refresh
+	}
+	resp, err := c.Send(req)
+	if err != nil {
+		return nil, err
+	}
+	return responseAs[*NewsfeedRecommendations](resp)
+}
+
 // GetRecoveryEmailAddress Returns a 2-step verification recovery email address that was previously set up. This method can be used to verify a password provided by the user
 func (c *Client) GetRecoveryEmailAddress(password string) (*RecoveryEmailAddress, error) {
 	req := &GetRecoveryEmailAddress{
@@ -6974,7 +7127,7 @@ func (c *Client) GetSpeechRecognitionLanguages(chatId int64) (*SpeechRecognition
 	return responseAs[*SpeechRecognitionLanguages](resp)
 }
 
-// GetSpeechRecognitionModels Returns the newest models for on-device speech recognition supported by the given version of the speech recognition library, including models for speech language and voice activity detection. If the request fails or no models are returned, then built-in models or recognizeSpeech must be used instead. The method is supposed to be called after an application update, before the first on-device speech recognition, and from application settings
+// GetSpeechRecognitionModels Returns the newest models for on-device speech recognition supported by the given version of the speech recognition library, including models for speech language and voice activity detection. If the request fails or no models are returned, then built-in models or recognizeSpeech must be used instead. The method is supposed to be called after an application update, before the first on-device speech recognition, and from application settings. On-device speech recognition can be used only if getOption("can_recognize_speech") is true
 func (c *Client) GetSpeechRecognitionModels(version int32) (*SpeechRecognitionModels, error) {
 	req := &GetSpeechRecognitionModels{
 		Version: version,
@@ -7656,6 +7809,31 @@ func (c *Client) GetTonWalletSecretPhrase(password string) (*TonWalletSecretPhra
 	return responseAs[*TonWalletSecretPhrase](resp)
 }
 
+// GetTonWalletStakeTransaction Returns a transaction for staking of TON Grams from the TON wallet of the current user; can be used only if getOption("can_use_ton_wallet_staking"). The staked amount is 1000000000 less than the amount attached to the transaction; the rest will be returned to the wallet
+func (c *Client) GetTonWalletStakeTransaction(amount int64, opts *GetTonWalletStakeTransactionOpts) (*TonWalletStakingTransaction, error) {
+	req := &GetTonWalletStakeTransaction{
+		Amount: amount,
+	}
+	if opts != nil {
+		req.StakeAll = opts.StakeAll
+	}
+	resp, err := c.Send(req)
+	if err != nil {
+		return nil, err
+	}
+	return responseAs[*TonWalletStakingTransaction](resp)
+}
+
+// GetTonWalletStakingInfo Returns information about staking of TON Grams from the TON wallet of the current user; can be used only if getOption("can_use_ton_wallet_staking"). The information may be up to 2 minutes old. The method must be called again 3-5 seconds after a staking transaction is sent
+func (c *Client) GetTonWalletStakingInfo() (*TonWalletStakingInfo, error) {
+	req := &GetTonWalletStakingInfo{}
+	resp, err := c.Send(req)
+	if err != nil {
+		return nil, err
+	}
+	return responseAs[*TonWalletStakingInfo](resp)
+}
+
 // GetTonWalletTransaction Returns a TON wallet transaction by its identifier
 func (c *Client) GetTonWalletTransaction(transactionId string) (*TonWalletTransaction, error) {
 	req := &GetTonWalletTransaction{
@@ -7694,6 +7872,21 @@ func (c *Client) GetTonWalletTransactions(limit int32, opts *GetTonWalletTransac
 		return nil, err
 	}
 	return responseAs[*TonWalletTransactions](resp)
+}
+
+// GetTonWalletUnstakeTransaction Returns a transaction for withdrawal of staked TON Grams to the TON wallet of the current user; can be used only if getOption("can_use_ton_wallet_staking"). The withdrawn TON Grams are either received immediately or added to tonWalletStakingInfo.pending_amount and received automatically after the end of the current staking round
+func (c *Client) GetTonWalletUnstakeTransaction(amount int64, opts *GetTonWalletUnstakeTransactionOpts) (*TonWalletStakingTransaction, error) {
+	req := &GetTonWalletUnstakeTransaction{
+		Amount: amount,
+	}
+	if opts != nil {
+		req.WithdrawAll = opts.WithdrawAll
+	}
+	resp, err := c.Send(req)
+	if err != nil {
+		return nil, err
+	}
+	return responseAs[*TonWalletStakingTransaction](resp)
 }
 
 // GetTopChats Returns a list of frequently used chats
@@ -8379,6 +8572,15 @@ func (c *Client) LogOut() error {
 	return err
 }
 
+// MarkChatAsNotSpam Removes the spam mark from a chat that was automatically marked as spam. The chat is moved to the main chat list and its notification settings are reset to the default
+func (c *Client) MarkChatAsNotSpam(chatId int64) error {
+	req := &MarkChatAsNotSpam{
+		ChatId: chatId,
+	}
+	_, err := c.Send(req)
+	return err
+}
+
 // MarkChecklistTasksAsDone Marks tasks of a checklist in a message as done or not done
 func (c *Client) MarkChecklistTasksAsDone(chatId int64, markedAsDoneTaskIds []int32, markedAsNotDoneTaskIds []int32, messageId int64) error {
 	req := &MarkChecklistTasksAsDone{
@@ -8851,6 +9053,16 @@ func (c *Client) ReadFilePart(fileId int32, opts *ReadFilePartOpts) (*Data, erro
 	return responseAs[*Data](resp)
 }
 
+// ReadNewsfeed Marks messages in the newsfeed as read up to the specified position
+func (c *Client) ReadNewsfeed(chatFolderId int32, position *NewsfeedPosition) error {
+	req := &ReadNewsfeed{
+		ChatFolderId: chatFolderId,
+		Position:     position,
+	}
+	_, err := c.Send(req)
+	return err
+}
+
 // RecognizeSpeech Recognizes speech in a video note or a voice note message
 func (c *Client) RecognizeSpeech(chatId int64, messageId int64) error {
 	req := &RecognizeSpeech{
@@ -8861,7 +9073,7 @@ func (c *Client) RecognizeSpeech(chatId int64, messageId int64) error {
 	return err
 }
 
-// RecognizeSpeechInFile Recognizes speech in an audio file and returns the recognized text; can be used only if getOption("can_recognize_speech") or speech recognition trial is available; must not be used in secret chats. The file must be in OGG format with the Opus codec and must have a size of up to 1 MB
+// RecognizeSpeechInFile Recognizes speech in an audio file and returns the recognized text; for Telegram Premium users only, unless a speech recognition trial is available; must not be used in secret chats. The file must be in OGG format with the Opus codec and must have a size of up to 1 MB
 func (c *Client) RecognizeSpeechInFile(audioFile InputFile, recognitionId int64) (*Text, error) {
 	req := &RecognizeSpeechInFile{
 		AudioFile:     audioFile,
@@ -9495,6 +9707,19 @@ func (c *Client) ReportMessageReactions(chatId int64, messageId int64, senderId 
 	return err
 }
 
+// ReportNewsfeedSponsoredMessage Reports a sponsored message from the newsfeed to Telegram moderators
+func (c *Client) ReportNewsfeedSponsoredMessage(messageId int64, optionId []byte) (ReportSponsoredResult, error) {
+	req := &ReportNewsfeedSponsoredMessage{
+		MessageId: messageId,
+		OptionId:  optionId,
+	}
+	resp, err := c.Send(req)
+	if err != nil {
+		return nil, err
+	}
+	return responseAs[ReportSponsoredResult](resp)
+}
+
 // ReportPhoneNumberCodeMissing Reports that the authentication code wasn't delivered via SMS to the specified phone number; for official mobile applications only
 func (c *Client) ReportPhoneNumberCodeMissing(mobileNetworkCode string) error {
 	req := &ReportPhoneNumberCodeMissing{
@@ -9967,11 +10192,11 @@ func (c *Client) SearchFileDownloads(limit int32, opts *SearchFileDownloadsOpts)
 	return responseAs[*FoundFileDownloads](resp)
 }
 
-// SearchGiftsForResale Returns upgraded gifts that can be bought from other owners using sendResoldGift or getGiftOnChainPurchaseTransaction
-func (c *Client) SearchGiftsForResale(attributes []UpgradedGiftAttributeId, giftId int64, limit int32, order GiftForResaleOrder, opts *SearchGiftsForResaleOpts) (*GiftsForResale, error) {
+// SearchGiftsForResale Returns upgraded gifts that can be bought from other owners using sendResoldGift or getGiftOnChainPurchaseTransaction. If more than one gift identifier is specified, then the rarity of the attributes in giftsForResale.models, giftsForResale.symbols, and giftsForResale.backdrops is upgradedGiftAttributeRarityPerMille with per_mille == 0 and must not be shown
+func (c *Client) SearchGiftsForResale(attributes []UpgradedGiftAttributeId, giftIds Int64Slice, limit int32, order GiftForResaleOrder, opts *SearchGiftsForResaleOpts) (*GiftsForResale, error) {
 	req := &SearchGiftsForResale{
 		Attributes: attributes,
-		GiftId:     giftId,
+		GiftIds:    giftIds,
 		Limit:      limit,
 		Order:      order,
 	}
@@ -9981,6 +10206,8 @@ func (c *Client) SearchGiftsForResale(attributes []UpgradedGiftAttributeId, gift
 		req.ForGrams = opts.ForGrams
 		req.ForStars = opts.ForStars
 		req.Offset = opts.Offset
+		req.Query = opts.Query
+		req.ReverseOrder = opts.ReverseOrder
 	}
 	resp, err := c.Send(req)
 	if err != nil {
@@ -10188,6 +10415,19 @@ func (c *Client) SearchRecentlyFoundChats(limit int32, query string, opts *Searc
 		return nil, err
 	}
 	return responseAs[*Chats](resp)
+}
+
+// SearchRecommendedNewsfeed Returns recommended messages from channels for the newsfeed that are relevant to a query. Can be used only if getOption("is_newsfeed_available"). If getOption("need_premium_for_newsfeed"), then the method can be used only by Telegram Premium users
+func (c *Client) SearchRecommendedNewsfeed(limit int32, query string) (*NewsfeedRecommendations, error) {
+	req := &SearchRecommendedNewsfeed{
+		Limit: limit,
+		Query: query,
+	}
+	resp, err := c.Send(req)
+	if err != nil {
+		return nil, err
+	}
+	return responseAs[*NewsfeedRecommendations](resp)
 }
 
 // SearchSavedMessages Searches for messages tagged by the given reaction and with the given words in the Saved Messages chat; for Telegram Premium users only. Returns the results in reverse chronological order, i.e., in order of decreasing message.id. For optimal performance, the number of returned messages is chosen by TDLib and can be smaller than the specified limit
@@ -10541,7 +10781,7 @@ func (c *Client) SendGift(giftId int64, ownerId MessageSender, text *FormattedTe
 	return err
 }
 
-// SendGiftOnChainPurchaseOffer Sends an on-chain offer to purchase an upgraded gift for TON Grams; can be used only if getOption("can_use_ton_wallet"). Returns the transaction that must be sent from the TON wallet of the current user to create the offer. The offer is created only after the transaction is executed on the TON blockchain
+// SendGiftOnChainPurchaseOffer Sends an on-chain offer to purchase an upgraded gift for TON Grams; can be used only if getOption("can_use_ton_wallet") and getOption("can_send_on_chain_gift_purchase_offers"). Returns the transaction that must be sent from the TON wallet of the current user to create the offer. The offer is created only after the transaction is executed on the TON blockchain
 func (c *Client) SendGiftOnChainPurchaseOffer(duration int32, giftName string, gramAmount int64) (*GiftOnChainPurchaseOfferTransaction, error) {
 	req := &SendGiftOnChainPurchaseOffer{
 		Duration:   duration,
@@ -10637,7 +10877,7 @@ func (c *Client) SendMessageAlbum(chatId int64, inputMessageContents []InputMess
 }
 
 // SendMessageViewMetrics Informs TDLib about details of a message view by the user from a chat, a message thread, or a forum topic history. The method must be called if the message wasn't seen for more than 300 milliseconds, the viewport was destroyed, or the total view duration exceeded 5 minutes
-func (c *Client) SendMessageViewMetrics(activeTimeInViewMs int32, chatId int64, heightToViewportRatioPerMille int32, messageId int64, seenRangeRatioPerMille int32, timeInViewMs int32) error {
+func (c *Client) SendMessageViewMetrics(activeTimeInViewMs int32, chatId int64, heightToViewportRatioPerMille int32, messageId int64, seenRangeRatioPerMille int32, timeInViewMs int32, opts *SendMessageViewMetricsOpts) error {
 	req := &SendMessageViewMetrics{
 		ActiveTimeInViewMs:            activeTimeInViewMs,
 		ChatId:                        chatId,
@@ -10645,6 +10885,26 @@ func (c *Client) SendMessageViewMetrics(activeTimeInViewMs int32, chatId int64, 
 		MessageId:                     messageId,
 		SeenRangeRatioPerMille:        seenRangeRatioPerMille,
 		TimeInViewMs:                  timeInViewMs,
+	}
+	if opts != nil {
+		req.Recommendation = opts.Recommendation
+		req.Source = opts.Source
+	}
+	_, err := c.Send(req)
+	return err
+}
+
+// SendNewsfeedEvent Informs TDLib about an action with a message or a chat from the newsfeed that can't be observed by the server
+func (c *Client) SendNewsfeedEvent(action NewsfeedAction, chatId int64, durationMs int32, messageId int64, opts *SendNewsfeedEventOpts) error {
+	req := &SendNewsfeedEvent{
+		Action:     action,
+		ChatId:     chatId,
+		DurationMs: durationMs,
+		MessageId:  messageId,
+	}
+	if opts != nil {
+		req.Recommendation = opts.Recommendation
+		req.Source = opts.Source
 	}
 	_, err := c.Send(req)
 	return err
@@ -10796,7 +11056,7 @@ func (c *Client) SendTonConnectSessionConnectResult(body []byte, challengeAnswer
 	return err
 }
 
-// SendTonWalletTransaction Sends a transaction signed by the application from the TON wallet of the current user without adding a message about it to any chat; can be used only if getOption("can_use_ton_wallet"). Use the method to send transactions described by upgradedGiftDepositInfo, giftOnChainPurchaseOfferTransaction, and GiftOnChainSaleTransaction objects
+// SendTonWalletTransaction Sends a transaction signed by the application from the TON wallet of the current user without adding a message about it to any chat; can be used only if getOption("can_use_ton_wallet"). Use the method to send transactions described by GiftOnChainSaleTransaction, giftOnChainPurchaseOfferTransaction, tonWalletStakingTransaction, and upgradedGiftDepositInfo objects
 func (c *Client) SendTonWalletTransaction(gaslessTransactionData []byte, regularTransactionData []byte) (*TonWalletTransferResult, error) {
 	req := &SendTonWalletTransaction{
 		GaslessTransactionData: gaslessTransactionData,
@@ -11488,6 +11748,19 @@ func (c *Client) SetCommands(commands []BotCommand, opts *SetCommandsOpts) error
 	return err
 }
 
+// SetCommunityMemberAdministratorRights Changes administrator rights of a user in a community; requires can_promote_members administrator right in the community
+func (c *Client) SetCommunityMemberAdministratorRights(communityId int64, userId int64, opts *SetCommunityMemberAdministratorRightsOpts) error {
+	req := &SetCommunityMemberAdministratorRights{
+		CommunityId: communityId,
+		UserId:      userId,
+	}
+	if opts != nil {
+		req.Rights = opts.Rights
+	}
+	_, err := c.Send(req)
+	return err
+}
+
 // SetCommunityName Changes the name of the given community; requires can_change_info administrator right in the community
 func (c *Client) SetCommunityName(communityId int64, name string) error {
 	req := &SetCommunityName{
@@ -11935,6 +12208,28 @@ func (c *Client) SetNetworkType(typeField NetworkType) error {
 func (c *Client) SetNewChatPrivacySettings(settings *NewChatPrivacySettings) error {
 	req := &SetNewChatPrivacySettings{
 		Settings: settings,
+	}
+	_, err := c.Send(req)
+	return err
+}
+
+// SetNewsfeedInterestCategories Changes the list of interest categories chosen by the current user, which are used to recommend messages for the newsfeed
+func (c *Client) SetNewsfeedInterestCategories(categoryIds []int32) error {
+	req := &SetNewsfeedInterestCategories{
+		CategoryIds: categoryIds,
+	}
+	_, err := c.Send(req)
+	return err
+}
+
+// SetNewsfeedMessageInterest Informs the server whether a recommended message from the newsfeed is interesting to the current user. The information is used to improve recommendations
+func (c *Client) SetNewsfeedMessageInterest(chatId int64, messageId int64, opts *SetNewsfeedMessageInterestOpts) error {
+	req := &SetNewsfeedMessageInterest{
+		ChatId:    chatId,
+		MessageId: messageId,
+	}
+	if opts != nil {
+		req.IsInteresting = opts.IsInteresting
 	}
 	_, err := c.Send(req)
 	return err
@@ -12911,6 +13206,21 @@ func (c *Client) ToggleChatHasProtectedContent(chatId int64, opts *ToggleChatHas
 	return err
 }
 
+// ToggleChatIsHiddenFromChatLists Changes whether a channel chat is hidden from chat lists, so that its messages are shown only in the newsfeed. Can be used to join a channel to show it only in the newsfeed. Can be used only if getOption("is_newsfeed_available"). If getOption("need_premium_for_newsfeed"), then the method can be used only by Telegram Premium users
+func (c *Client) ToggleChatIsHiddenFromChatLists(chatId int64, opts *ToggleChatIsHiddenFromChatListsOpts) (ChatJoinResult, error) {
+	req := &ToggleChatIsHiddenFromChatLists{
+		ChatId: chatId,
+	}
+	if opts != nil {
+		req.IsHiddenFromChatLists = opts.IsHiddenFromChatLists
+	}
+	resp, err := c.Send(req)
+	if err != nil {
+		return nil, err
+	}
+	return responseAs[ChatJoinResult](resp)
+}
+
 // ToggleChatIsMarkedAsUnread Changes the marked as unread state of a chat
 func (c *Client) ToggleChatIsMarkedAsUnread(chatId int64, opts *ToggleChatIsMarkedAsUnreadOpts) error {
 	req := &ToggleChatIsMarkedAsUnread{
@@ -13570,6 +13880,15 @@ func (c *Client) ViewMessages(chatId int64, messageIds []int64, opts *ViewMessag
 	if opts != nil {
 		req.ForceRead = opts.ForceRead
 		req.Source = opts.Source
+	}
+	_, err := c.Send(req)
+	return err
+}
+
+// ViewNewsfeedSponsoredMessage Informs TDLib that the user viewed a sponsored message from the newsfeed
+func (c *Client) ViewNewsfeedSponsoredMessage(messageId int64) error {
+	req := &ViewNewsfeedSponsoredMessage{
+		MessageId: messageId,
 	}
 	_, err := c.Send(req)
 	return err

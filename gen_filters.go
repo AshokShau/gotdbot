@@ -155,6 +155,10 @@ type UpdateChatHasScheduledMessagesFilter func(u *UpdateChatHasScheduledMessages
 // A chat's has_welcome_messages field has changed
 type UpdateChatHasWelcomeMessagesFilter func(u *UpdateChatHasWelcomeMessages) bool
 
+// UpdateChatIsMarkedAsSpamFilter filters UpdateChatIsMarkedAsSpam updates.
+// A chat was automatically marked as spam or the mark was removed
+type UpdateChatIsMarkedAsSpamFilter func(u *UpdateChatIsMarkedAsSpam) bool
+
 // UpdateChatIsMarkedAsUnreadFilter filters UpdateChatIsMarkedAsUnread updates.
 // A chat was marked as unread or was read
 type UpdateChatIsMarkedAsUnreadFilter func(u *UpdateChatIsMarkedAsUnread) bool
@@ -475,6 +479,10 @@ type UpdateMessageSuggestedPostInfoFilter func(u *UpdateMessageSuggestedPostInfo
 // The list of unread reactions added to a message was changed
 type UpdateMessageUnreadReactionsFilter func(u *UpdateMessageUnreadReactions) bool
 
+// UpdateNewBotProfileWidgetQueryFilter filters UpdateNewBotProfileWidgetQuery updates.
+// A new incoming query from the profile widget of the bot; for bots only
+type UpdateNewBotProfileWidgetQueryFilter func(u *UpdateNewBotProfileWidgetQuery) bool
+
 // UpdateNewBusinessCallbackQueryFilter filters UpdateNewBusinessCallbackQuery updates.
 // A new incoming callback query from a business message; for bots only
 type UpdateNewBusinessCallbackQueryFilter func(u *UpdateNewBusinessCallbackQuery) bool
@@ -546,6 +554,10 @@ type UpdateNewOauthRequestFilter func(u *UpdateNewOauthRequest) bool
 // UpdateNewPreCheckoutQueryFilter filters UpdateNewPreCheckoutQuery updates.
 // A new incoming pre-checkout query; for bots only. Contains full information about a checkout
 type UpdateNewPreCheckoutQueryFilter func(u *UpdateNewPreCheckoutQuery) bool
+
+// UpdateNewsfeedReadPositionFilter filters UpdateNewsfeedReadPosition updates.
+// The position of the last read message in the newsfeed has changed
+type UpdateNewsfeedReadPositionFilter func(u *UpdateNewsfeedReadPosition) bool
 
 // UpdateNewShippingQueryFilter filters UpdateNewShippingQuery updates.
 // A new incoming shipping query; for bots only. Only for invoices with a flexible price
