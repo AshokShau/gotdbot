@@ -9,9 +9,22 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
+)
+
+const (
+	colorReset   = "\033[0m"
+	colorRed     = "\033[0;31m"
+	colorBoldRed = "\033[1;31m"
+	colorGreen   = "\033[0;32m"
+	colorYellow  = "\033[0;33m"
+	colorPurple  = "\033[0;35m"
+	colorCyan    = "\033[0;36m"
+	colorGray    = "\033[0;90m"
+	colorWhite   = "\033[0;37m"
 )
 
 // Logger writes structured records through slog and supports printf-style helpers.
@@ -26,6 +39,7 @@ type config struct {
 	level   slog.Level
 	out     io.Writer
 	handler slog.Handler
+	color   *bool
 }
 
 // WithLevel sets the minimum log level for the built-in handler.
@@ -43,6 +57,13 @@ func WithHandler(h slog.Handler) Option {
 	return func(c *config) { c.handler = h }
 }
 
+// WithNoColor explicitly disables (true) or enables (false) ANSI colors.
+// By default colors are enabled only when the output is a terminal.
+func WithNoColor(noColor bool) Option {
+	enabled := !noColor
+	return func(c *config) { c.color = &enabled }
+}
+
 // New builds a Logger from options. With no options it logs INFO+ to stderr.
 func New(opts ...Option) *Logger {
 	c := &config{level: slog.LevelInfo, out: os.Stderr}
@@ -51,9 +72,11 @@ func New(opts ...Option) *Logger {
 	}
 	h := c.handler
 	if h == nil {
+		color := shouldUseColor(c.out, c.color)
 		h = &plainHandler{
 			level: c.level,
 			out:   c.out,
+			color: color,
 			mu:    &sync.Mutex{},
 		}
 	}
@@ -76,31 +99,20 @@ func Disabled() *Logger {
 
 // With returns a child logger that attaches the given attrs to every record.
 func (l *Logger) With(args ...any) *Logger {
+	if l == nil || l.sl == nil {
+		return Disabled()
+	}
 	return &Logger{sl: l.sl.With(args...)}
 }
 
-// Debug writes a structured debug record.
 func (l *Logger) Debug(msg string, args ...any) { l.log(slog.LevelDebug, msg, args...) }
-
-// Info writes a structured info record.
-func (l *Logger) Info(msg string, args ...any) { l.log(slog.LevelInfo, msg, args...) }
-
-// Warn writes a structured warning record.
-func (l *Logger) Warn(msg string, args ...any) { l.log(slog.LevelWarn, msg, args...) }
-
-// Error writes a structured error record.
+func (l *Logger) Info(msg string, args ...any)  { l.log(slog.LevelInfo, msg, args...) }
+func (l *Logger) Warn(msg string, args ...any)  { l.log(slog.LevelWarn, msg, args...) }
 func (l *Logger) Error(msg string, args ...any) { l.log(slog.LevelError, msg, args...) }
 
-// Debugf writes a formatted debug record.
 func (l *Logger) Debugf(format string, args ...any) { l.logf(slog.LevelDebug, format, args...) }
-
-// Infof writes a formatted info record.
-func (l *Logger) Infof(format string, args ...any) { l.logf(slog.LevelInfo, format, args...) }
-
-// Warnf writes a formatted warning record.
-func (l *Logger) Warnf(format string, args ...any) { l.logf(slog.LevelWarn, format, args...) }
-
-// Errorf writes a formatted error record.
+func (l *Logger) Infof(format string, args ...any)  { l.logf(slog.LevelInfo, format, args...) }
+func (l *Logger) Warnf(format string, args ...any)  { l.logf(slog.LevelWarn, format, args...) }
 func (l *Logger) Errorf(format string, args ...any) { l.logf(slog.LevelError, format, args...) }
 
 func (l *Logger) log(level slog.Level, msg string, args ...any) {
@@ -127,6 +139,7 @@ func (l *Logger) logf(level slog.Level, format string, args ...any) {
 type plainHandler struct {
 	level slog.Level
 	out   io.Writer
+	color bool
 	mu    *sync.Mutex
 	attrs []slog.Attr
 	group string
@@ -138,43 +151,67 @@ func (h *plainHandler) Enabled(_ context.Context, level slog.Level) bool {
 
 func (h *plainHandler) Handle(_ context.Context, r slog.Record) error {
 	var b strings.Builder
+	b.Grow(128)
 
-	b.WriteString(r.Time.Format("15:04:05.000"))
-	b.WriteString(" ")
+	h.writeColored(&b, colorGray, r.Time.Format("15:04:05.000"))
+	b.WriteByte(' ')
 
-	level := r.Level.String()
-	b.WriteString(fmt.Sprintf("%-5s", level))
-	b.WriteString(" ")
+	lvlColor, lvlText := levelStyle(r.Level)
+	h.writeColored(&b, lvlColor, lvlText)
+	b.WriteByte(' ')
 
 	if h.group != "" {
-		b.WriteString(h.group)
-		b.WriteString(" ")
+		h.writeColored(&b, colorCyan, "["+h.group+"]")
+		b.WriteByte(' ')
 	}
 
 	if r.PC != 0 {
 		fs := runtime.CallersFrames([]uintptr{r.PC})
 		f, _ := fs.Next()
-		b.WriteString(fmt.Sprintf("%s:%d", filepath.Base(f.File), f.Line))
-		b.WriteString(" ")
+		if loc := shortFile(f.File); loc != "" {
+			loc += ":" + strconv.Itoa(f.Line)
+			h.writeColored(&b, colorWhite, loc)
+			b.WriteByte(' ')
+		}
 	}
 
 	b.WriteString(r.Message)
 
+	for _, a := range h.attrs {
+		h.writeAttr(&b, a)
+	}
 	r.Attrs(func(a slog.Attr) bool {
-		b.WriteString(fmt.Sprintf(" %s=%v", a.Key, a.Value.Any()))
+		h.writeAttr(&b, a)
 		return true
 	})
 
-	for _, a := range h.attrs {
-		b.WriteString(fmt.Sprintf(" %s=%v", a.Key, a.Value.Any()))
-	}
-
-	b.WriteString("\n")
+	b.WriteByte('\n')
 
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	_, err := io.WriteString(h.out, b.String())
 	return err
+}
+
+func (h *plainHandler) writeColored(b *strings.Builder, color, s string) {
+	if !h.color {
+		b.WriteString(s)
+		return
+	}
+	b.WriteString(color)
+	b.WriteString(s)
+	b.WriteString(colorReset)
+}
+
+func (h *plainHandler) writeAttr(b *strings.Builder, a slog.Attr) {
+	a.Value = a.Value.Resolve()
+	if a.Equal(slog.Attr{}) {
+		return
+	}
+	b.WriteByte(' ')
+	h.writeColored(b, colorCyan, a.Key)
+	b.WriteByte('=')
+	fmt.Fprint(b, a.Value.Any())
 }
 
 func (h *plainHandler) WithAttrs(attrs []slog.Attr) slog.Handler {
@@ -186,6 +223,9 @@ func (h *plainHandler) WithAttrs(attrs []slog.Attr) slog.Handler {
 }
 
 func (h *plainHandler) WithGroup(name string) slog.Handler {
+	if name == "" {
+		return h
+	}
 	newHandler := *h
 	if newHandler.group != "" {
 		newHandler.group += "." + name
@@ -193,4 +233,47 @@ func (h *plainHandler) WithGroup(name string) slog.Handler {
 		newHandler.group = name
 	}
 	return &newHandler
+}
+
+// shortFile returns dir/file for nested paths, or just file when there is no parent dir.
+func shortFile(file string) string {
+	if file == "" {
+		return ""
+	}
+	base := filepath.Base(file)
+	dir := filepath.Base(filepath.Dir(file))
+	if dir == "." || dir == string(filepath.Separator) || dir == "" {
+		return base
+	}
+	return dir + "/" + base
+}
+
+func levelStyle(level slog.Level) (color, text string) {
+	switch {
+	case level < slog.LevelInfo:
+		return colorPurple, "DEBUG"
+	case level < slog.LevelWarn:
+		return colorGreen, "INFO "
+	case level < slog.LevelError:
+		return colorYellow, "WARN "
+	case level == slog.LevelError:
+		return colorRed, "ERROR"
+	default:
+		return colorBoldRed, level.String()
+	}
+}
+
+func shouldUseColor(w io.Writer, explicit *bool) bool {
+	if explicit != nil {
+		return *explicit
+	}
+	f, ok := w.(*os.File)
+	if !ok {
+		return false
+	}
+	info, err := f.Stat()
+	if err != nil {
+		return false
+	}
+	return info.Mode()&os.ModeCharDevice != 0
 }
