@@ -1288,6 +1288,11 @@ func (c *Chat) SetMessageReactions(client *Client, messageId int64, reactionType
 	return client.SetMessageReactions(c.Id, messageId, reactionTypes, opts)
 }
 
+// SetNewsfeedIsHidden Changes whether a channel chat is hidden from the recommended newsfeed, including search results. The newsfeed returned by getNewsfeed isn't affected
+func (c *Chat) SetNewsfeedIsHidden(client *Client, opts *SetNewsfeedChatIsHiddenOpts) error {
+	return client.SetNewsfeedChatIsHidden(c.Id, opts)
+}
+
 // SetNewsfeedMessageInterest Informs the server whether a recommended message from the newsfeed is interesting to the current user. The information is used to improve recommendations
 func (c *Chat) SetNewsfeedMessageInterest(client *Client, messageId int64, opts *SetNewsfeedMessageInterestOpts) error {
 	return client.SetNewsfeedMessageInterest(c.Id, messageId, opts)

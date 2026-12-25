@@ -13209,7 +13209,7 @@ type EncryptedPassportElement struct {
 	// The front side of an identity document; may be null if the element isn't an identity document
 	FrontSide *DatedFile `json:"front_side,omitempty"`
 	// Hash of the entire element
-	Hash string `json:"hash"`
+	Hash []byte `json:"hash"`
 	// The reverse side of an identity document; may be null
 	ReverseSide *DatedFile `json:"reverse_side,omitempty"`
 	// Selfie with the document; may be null
@@ -14048,6 +14048,24 @@ func (t FormattedText) MarshalJSON() ([]byte, error) {
 		TypeStr string `json:"@type"`
 		*Alias
 	}{TypeStr: "formattedText", Alias: (*Alias)(&t)})
+}
+
+// FormattedTexts Contains a list of formatted texts
+type FormattedTexts struct {
+	// List of formatted texts
+	Texts []FormattedText `json:"texts"`
+}
+
+func (t FormattedTexts) GetType() string {
+	return "formattedTexts"
+}
+
+func (t FormattedTexts) MarshalJSON() ([]byte, error) {
+	type Alias FormattedTexts
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "formattedTexts", Alias: (*Alias)(&t)})
 }
 
 // ForumTopic Describes a forum topic
@@ -28007,6 +28025,26 @@ func (t *MessageForwardInfo) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// MessageFullId Contains identifiers of a message and the chat to which the message belongs
+type MessageFullId struct {
+	// Chat identifier
+	ChatId int64 `json:"chat_id"`
+	// Message identifier
+	MessageId int64 `json:"message_id"`
+}
+
+func (t MessageFullId) GetType() string {
+	return "messageFullId"
+}
+
+func (t MessageFullId) MarshalJSON() ([]byte, error) {
+	type Alias MessageFullId
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "messageFullId", Alias: (*Alias)(&t)})
+}
+
 // MessageGame A message with a game
 type MessageGame struct {
 	// The game description
@@ -32017,24 +32055,6 @@ func (t NewsfeedActionCopyMessageLink) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "newsfeedActionCopyMessageLink", Alias: (*Alias)(&t)})
 }
 
-// NewsfeedActionHideChat The chat was hidden in the newsfeed
-type NewsfeedActionHideChat struct {
-}
-
-func (t NewsfeedActionHideChat) GetType() string {
-	return "newsfeedActionHideChat"
-}
-
-func (t NewsfeedActionHideChat) newsfeedAction() {}
-
-func (t NewsfeedActionHideChat) MarshalJSON() ([]byte, error) {
-	type Alias NewsfeedActionHideChat
-	return json.Marshal(&struct {
-		TypeStr string `json:"@type"`
-		*Alias
-	}{TypeStr: "newsfeedActionHideChat", Alias: (*Alias)(&t)})
-}
-
 // NewsfeedActionOpenChat The chat was opened from the newsfeed
 type NewsfeedActionOpenChat struct {
 }
@@ -32168,6 +32188,48 @@ func (t NewsfeedActionShareMessage) MarshalJSON() ([]byte, error) {
 		TypeStr string `json:"@type"`
 		*Alias
 	}{TypeStr: "newsfeedActionShareMessage", Alias: (*Alias)(&t)})
+}
+
+// NewsfeedHiddenChat Describes a channel chat hidden from the recommended newsfeed
+type NewsfeedHiddenChat struct {
+	// Chat identifier of the channel
+	ChatId int64 `json:"chat_id"`
+	// Point in time (Unix timestamp) when the chat was hidden
+	HideDate int32 `json:"hide_date"`
+}
+
+func (t NewsfeedHiddenChat) GetType() string {
+	return "newsfeedHiddenChat"
+}
+
+func (t NewsfeedHiddenChat) MarshalJSON() ([]byte, error) {
+	type Alias NewsfeedHiddenChat
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "newsfeedHiddenChat", Alias: (*Alias)(&t)})
+}
+
+// NewsfeedHiddenChats Contains a list of channel chats hidden from the recommended newsfeed
+type NewsfeedHiddenChats struct {
+	// List of the hidden chats
+	Chats []NewsfeedHiddenChat `json:"chats"`
+	// The offset for the next request. If empty, then there are no more results
+	NextOffset string `json:"next_offset"`
+	// Approximate total number of chats found
+	TotalCount int32 `json:"total_count"`
+}
+
+func (t NewsfeedHiddenChats) GetType() string {
+	return "newsfeedHiddenChats"
+}
+
+func (t NewsfeedHiddenChats) MarshalJSON() ([]byte, error) {
+	type Alias NewsfeedHiddenChats
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "newsfeedHiddenChats", Alias: (*Alias)(&t)})
 }
 
 // NewsfeedInterestCategories Contains a list of interest categories
@@ -32362,6 +32424,34 @@ func (t *NewsfeedRecommendations) UnmarshalJSON(data []byte) error {
 		}
 	}
 	return nil
+}
+
+// NewsfeedSettings Contains settings of the newsfeed
+type NewsfeedSettings struct {
+	// Identifiers of chat folders, messages from channels of which are included in the newsfeed returned by getNewsfeed; if empty, then messages from all joined channels are included. Messages from channels hidden from chat lists are always included
+	ChatFolderIds []int32 `json:"chat_folder_ids"`
+	// True, if messages from archived channels aren't included in the newsfeed returned by getNewsfeed
+	ExcludeArchivedChats bool `json:"exclude_archived_chats"`
+	// True, if the recommended newsfeed was selected by the user last time; otherwise, the newsfeed returned by getNewsfeed was selected
+	IsRecommendedNewsfeedSelected bool `json:"is_recommended_newsfeed_selected"`
+	// Language codes of languages, messages in which must not be translated automatically in the recommended newsfeed
+	RecommendedNewsfeedDoNotTranslateLanguageCodes []string `json:"recommended_newsfeed_do_not_translate_language_codes"`
+	// Language code of the language to which messages in the recommended newsfeed must be automatically translated; empty if the messages must not be translated automatically
+	RecommendedNewsfeedTranslationLanguageCode string `json:"recommended_newsfeed_translation_language_code"`
+	// True, if messages in the newsfeed must be shown in an expanded view with larger media
+	UseExpandedView bool `json:"use_expanded_view"`
+}
+
+func (t NewsfeedSettings) GetType() string {
+	return "newsfeedSettings"
+}
+
+func (t NewsfeedSettings) MarshalJSON() ([]byte, error) {
+	type Alias NewsfeedSettings
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "newsfeedSettings", Alias: (*Alias)(&t)})
 }
 
 // NewsfeedSponsoredMessages Contains a list of sponsored messages to be shown in the newsfeed
@@ -45229,6 +45319,138 @@ func (t ShippingOption) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "shippingOption", Alias: (*Alias)(&t)})
 }
 
+// SimBindingDiagnosticEvent Describes a diagnostic event for SIM card binding
+type SimBindingDiagnosticEvent struct {
+	// Number of active subscriptions of SIM cards in the device; 0-8; pass -1 if unknown. Must be non-negative if subscriptions are unknown
+	ActiveSubscriptionCount int32 `json:"active_subscription_count"`
+	// The duration of the application being in the background, in seconds; 0-31536000; pass -1 if unknown
+	BackgroundDuration int32 `json:"background_duration"`
+	// Age of the state of SIM card binding cached by the application, in seconds; 0-31536000; pass -1 if unknown
+	CachedStateAge int32 `json:"cached_state_age"`
+	// The duration of the check of the SIM card in the device, in milliseconds; 0-3600000; pass -1 if unknown
+	CheckDuration int32 `json:"check_duration"`
+	// Type of entering of the code for SIM card binding; one of "auto", "manual", "none"; pass an empty string if unknown
+	CodeEntryType string `json:"code_entry_type"`
+	// Identifier of a group of related events in the same format as the identifier of the event; pass an empty string if none
+	CorrelationId string `json:"correlation_id"`
+	// Point in time (Unix timestamp) when the event happened according to the device clock
+	Date int32 `json:"date"`
+	// Unique identifier of the event; exactly 16 lowercase hexadecimal characters. The identifier must be kept the same when the event is sent again
+	Id string `json:"id"`
+	// Event in the application interface; one of "main_shown", "verify_shown", "cleared_auto", "cleared_tap", "stuck"; pass an empty string if unknown
+	InterfaceEvent string `json:"interface_event"`
+	// True, if the SIM card was changed according to the check
+	IsSimChanged bool `json:"is_sim_changed"`
+	// True, if the SIM card was present in the device according to the check
+	IsSimPresent bool `json:"is_sim_present"`
+	// Result of the last request to the server; one of "ok", "restricted", or "error:<CODE>"; up to 40 characters; pass an empty string if unknown
+	LastServerOutcome string `json:"last_server_outcome"`
+	// Identifier of the subscription of the SIM card bound to the session as known to the application; 0 if unknown
+	LocalBoundSubscriptionId int32 `json:"local_bound_subscription_id"`
+	// Type of the network used by the device; one of "wifi", "cellular", "offline", "other"
+	NetworkType string `json:"network_type"`
+	// Result of the check of the SIM card; one of "bound_ready", "bound_missing", "different_subscription", "no_subscription", "permission_missing", "cached_server_state", "api_error", "other"; pass an empty string if unknown
+	Reason string `json:"reason"`
+	// Information about the SIM card in the device; pass null if unknown. The field ios_token must be empty
+	SimInfo *SimInfo `json:"sim_info,omitempty"`
+	// Status of an SMS Retriever API error; up to 32 characters; pass an empty string if unknown
+	SmsRetrieverError string `json:"sms_retriever_error"`
+	// Result of SMS Retriever API usage; one of "received", "timeout", "not_started", "error"; pass an empty string if unknown
+	SmsRetrieverResult string `json:"sms_retriever_result"`
+	// Current subscriptions of SIM cards in the device; up to 8. Pass an empty list if unknown
+	Subscriptions []SimBindingDiagnosticSubscription `json:"subscriptions"`
+	// Reason for the event; one of "foreground", "resume", "subscription_changed", "background", "bind", "recovery", "login", "logout"
+	Trigger string `json:"trigger"`
+}
+
+func (t SimBindingDiagnosticEvent) GetType() string {
+	return "simBindingDiagnosticEvent"
+}
+
+func (t SimBindingDiagnosticEvent) MarshalJSON() ([]byte, error) {
+	type Alias SimBindingDiagnosticEvent
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "simBindingDiagnosticEvent", Alias: (*Alias)(&t)})
+}
+
+// SimBindingDiagnosticSubscription Describes a subscription of a SIM card in the device for a diagnostic event
+type SimBindingDiagnosticSubscription struct {
+	// Mobile country code and mobile network code of the home network of the SIM card; 5-6 digits; pass an empty string if unknown
+	HomeMobileNetworkCode string `json:"home_mobile_network_code"`
+	// State of the SIM card as returned by the system API; pass -1 if unknown
+	SimState int32 `json:"sim_state"`
+	// 0-based index of the SIM card slot; 0-7; pass -1 if unknown
+	SlotIndex int32 `json:"slot_index"`
+	// Identifier of the subscription
+	SubscriptionId int32 `json:"subscription_id"`
+}
+
+func (t SimBindingDiagnosticSubscription) GetType() string {
+	return "simBindingDiagnosticSubscription"
+}
+
+func (t SimBindingDiagnosticSubscription) MarshalJSON() ([]byte, error) {
+	type Alias SimBindingDiagnosticSubscription
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "simBindingDiagnosticSubscription", Alias: (*Alias)(&t)})
+}
+
+// SimBindingState Describes the state of binding of the SIM card with the phone number of the account to a session
+type SimBindingState struct {
+	// Point in time (Unix timestamp) until which the current verification of the SIM card is valid; 0 if unknown
+	ExpirationDate int32 `json:"expiration_date"`
+	// True, if the SIM card is bound to a session of the account
+	IsBound bool `json:"is_bound"`
+	// True, if the SIM card is bound to the current session. Other sessions of the account follow the state of the primary session
+	IsCurrentSessionPrimary bool `json:"is_current_session_primary"`
+	// True, if binding of the SIM card is required for the account. If false, then the interface for SIM card binding must not be shown
+	IsRequired bool `json:"is_required"`
+	// True, if the session can't be used until the SIM card is verified in the primary session. Most requests will be postponed until the restriction is lifted. The app must show a screen asking to verify the SIM card on the primary device
+	IsRestricted bool `json:"is_restricted"`
+	// True, if the bound SIM card couldn't be identified unambiguously or was bound using a weak proof
+	IsWeak bool `json:"is_weak"`
+}
+
+func (t SimBindingState) GetType() string {
+	return "simBindingState"
+}
+
+func (t SimBindingState) MarshalJSON() ([]byte, error) {
+	type Alias SimBindingState
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "simBindingState", Alias: (*Alias)(&t)})
+}
+
+// SimInfo Contains information about the SIM card in the device
+type SimInfo struct {
+	// Name of the carrier of the SIM card; may be empty if unknown
+	Carrier string `json:"carrier,omitempty"`
+	// Token received from the system API for verification of the SIM card on iOS; may be empty if unknown
+	IosToken string `json:"ios_token,omitempty"`
+	// True, if the subscription of the SIM card couldn't be identified unambiguously, for example, because there are multiple SIM cards in the device
+	IsAmbiguous bool `json:"is_ambiguous"`
+	// Identifier of the subscription of the SIM card on Android; 0 if unknown. The identifier changes when the SIM card is replaced
+	SubscriptionId int32 `json:"subscription_id"`
+}
+
+func (t SimInfo) GetType() string {
+	return "simInfo"
+}
+
+func (t SimInfo) MarshalJSON() ([]byte, error) {
+	type Alias SimInfo
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "simInfo", Alias: (*Alias)(&t)})
+}
+
 // SpeechRecognitionLanguages Contains a list of probable languages of speech
 type SpeechRecognitionLanguages struct {
 	// IETF language tags of the languages in descending order of their probability; for example, "en-US"
@@ -45275,6 +45497,8 @@ type SpeechRecognitionModels struct {
 	LanguageDetectionModel *Document `json:"language_detection_model,omitempty"`
 	// The list of models for speech recognition
 	Models []SpeechRecognitionModel `json:"models"`
+	// The file with the model for splitting of recognized text into paragraphs; may be null if none
+	ParagraphSplittingModel *Document `json:"paragraph_splitting_model,omitempty"`
 	// The file with the model for voice activity detection; may be null if none
 	VoiceActivityDetectionModel *Document `json:"voice_activity_detection_model,omitempty"`
 }
@@ -46147,7 +46371,7 @@ type StarTransactionTypeBotPaidMediaSale struct {
 	// The bought media
 	Media []PaidMedia `json:"media"`
 	// Bot-provided payload
-	Payload string `json:"payload"`
+	Payload []byte `json:"payload"`
 	// Identifier of the user who bought the media
 	UserId int64 `json:"user_id"`
 }
@@ -52934,6 +53158,10 @@ type TonWalletStakingInfo struct {
 	AreDepositsClosed bool `json:"are_deposits_closed"`
 	// The part of staked_amount that can be withdrawn immediately, in the smallest units of TON Grams
 	AvailableAmount int64 `json:"available_amount,string"`
+	// Expected profit from the current staking position in a day at the current rate, in the smallest units of TON Grams; -1 if unknown
+	ExpectedDailyProfitAmount int64 `json:"expected_daily_profit_amount,string"`
+	// Expected profit from the current staking position in 30 days at the current rate, in the smallest units of TON Grams; -1 if unknown
+	ExpectedMonthlyProfitAmount int64 `json:"expected_monthly_profit_amount,string"`
 	// True, if staking is temporarily halted; all staking operations are unavailable
 	IsHalted bool `json:"is_halted"`
 	// The amount that will be automatically received after the end of the current staking round, in the smallest units of TON Grams
@@ -52942,6 +53170,8 @@ type TonWalletStakingInfo struct {
 	RoundCloseDate int32 `json:"round_close_date"`
 	// The current value of staked TON Grams, in the smallest units of TON Grams; grows automatically as staking rewards are received
 	StakedAmount int64 `json:"staked_amount,string"`
+	// Total profit received from staking for all time, including the current position and the pending amount, in the smallest units of TON Grams; -1 if unknown
+	TotalProfitAmount int64 `json:"total_profit_amount,string"`
 }
 
 func (t TonWalletStakingInfo) GetType() string {
@@ -57720,8 +57950,6 @@ func (t UpdateNewPreCheckoutQuery) MarshalJSON() ([]byte, error) {
 
 // UpdateNewsfeedReadPosition The position of the last read message in the newsfeed has changed
 type UpdateNewsfeedReadPosition struct {
-	// Identifier of the chat folder to which the newsfeed belongs; 0 for the newsfeed of all joined channels
-	ChatFolderId int32 `json:"chat_folder_id"`
 	// The new position of the last read message
 	ReadPosition *NewsfeedPosition `json:"read_position"`
 }
@@ -57740,12 +57968,32 @@ func (t UpdateNewsfeedReadPosition) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "updateNewsfeedReadPosition", Alias: (*Alias)(&t)})
 }
 
+// UpdateNewsfeedSettings Settings of the newsfeed have changed
+type UpdateNewsfeedSettings struct {
+	// The new settings
+	Settings *NewsfeedSettings `json:"settings"`
+}
+
+func (t UpdateNewsfeedSettings) GetType() string {
+	return "updateNewsfeedSettings"
+}
+
+func (t UpdateNewsfeedSettings) update() {}
+
+func (t UpdateNewsfeedSettings) MarshalJSON() ([]byte, error) {
+	type Alias UpdateNewsfeedSettings
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "updateNewsfeedSettings", Alias: (*Alias)(&t)})
+}
+
 // UpdateNewShippingQuery A new incoming shipping query; for bots only. Only for invoices with a flexible price
 type UpdateNewShippingQuery struct {
 	// Unique query identifier
 	Id int64 `json:"id,string"`
 	// Invoice payload
-	InvoicePayload string `json:"invoice_payload"`
+	InvoicePayload []byte `json:"invoice_payload"`
 	// Identifier of the user who sent the query
 	SenderUserId int64 `json:"sender_user_id"`
 	// User shipping address
@@ -58588,6 +58836,26 @@ func (t *UpdateServiceNotification) UnmarshalJSON(data []byte) error {
 		t.Content = v
 	}
 	return nil
+}
+
+// UpdateSimBindingState The state of binding of the SIM card to a session has changed
+type UpdateSimBindingState struct {
+	// The new state
+	State *SimBindingState `json:"state"`
+}
+
+func (t UpdateSimBindingState) GetType() string {
+	return "updateSimBindingState"
+}
+
+func (t UpdateSimBindingState) update() {}
+
+func (t UpdateSimBindingState) MarshalJSON() ([]byte, error) {
+	type Alias UpdateSimBindingState
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "updateSimBindingState", Alias: (*Alias)(&t)})
 }
 
 // UpdateSpeechRecognitionInFile Speech in an audio file was partially recognized. The final result will be returned by the corresponding recognizeSpeechInFile request
@@ -60769,7 +61037,7 @@ type UserFullInfo struct {
 	BusinessInfo *BusinessInfo `json:"business_info,omitempty"`
 	// True, if the user can be called
 	CanBeCalled bool `json:"can_be_called"`
-	// Identifier of the community to which the chat with the bot was added; for bots only
+	// Identifier of the community to which the bot was added; 0 if none
 	CommunityId int64 `json:"community_id"`
 	// The first audio file added to the user's profile; may be null if none
 	FirstProfileAudio *Audio `json:"first_profile_audio,omitempty"`
@@ -66219,6 +66487,12 @@ func UnmarshalWithClient(data []byte) (TlObject, int, string, error) {
 			return nil, 0, "", err
 		}
 		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "formattedTexts":
+		var obj FormattedTexts
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
 	case "forumTopic":
 		var obj ForumTopic
 		if err := json.Unmarshal(data, &obj); err != nil {
@@ -69213,6 +69487,12 @@ func UnmarshalWithClient(data []byte) (TlObject, int, string, error) {
 			return nil, 0, "", err
 		}
 		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "messageFullId":
+		var obj MessageFullId
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
 	case "messageGame":
 		var obj MessageGame
 		if err := json.Unmarshal(data, &obj); err != nil {
@@ -69999,12 +70279,6 @@ func UnmarshalWithClient(data []byte) (TlObject, int, string, error) {
 			return nil, 0, "", err
 		}
 		return &obj, typeObj.ClientId, typeObj.Extra, nil
-	case "newsfeedActionHideChat":
-		var obj NewsfeedActionHideChat
-		if err := json.Unmarshal(data, &obj); err != nil {
-			return nil, 0, "", err
-		}
-		return &obj, typeObj.ClientId, typeObj.Extra, nil
 	case "newsfeedActionOpenChat":
 		var obj NewsfeedActionOpenChat
 		if err := json.Unmarshal(data, &obj); err != nil {
@@ -70037,6 +70311,18 @@ func UnmarshalWithClient(data []byte) (TlObject, int, string, error) {
 		return &obj, typeObj.ClientId, typeObj.Extra, nil
 	case "newsfeedActionShareMessage":
 		var obj NewsfeedActionShareMessage
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "newsfeedHiddenChat":
+		var obj NewsfeedHiddenChat
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "newsfeedHiddenChats":
+		var obj NewsfeedHiddenChats
 		if err := json.Unmarshal(data, &obj); err != nil {
 			return nil, 0, "", err
 		}
@@ -70085,6 +70371,12 @@ func UnmarshalWithClient(data []byte) (TlObject, int, string, error) {
 		return &obj, typeObj.ClientId, typeObj.Extra, nil
 	case "newsfeedRecommendations":
 		var obj NewsfeedRecommendations
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "newsfeedSettings":
+		var obj NewsfeedSettings
 		if err := json.Unmarshal(data, &obj); err != nil {
 			return nil, 0, "", err
 		}
@@ -73131,6 +73423,30 @@ func UnmarshalWithClient(data []byte) (TlObject, int, string, error) {
 			return nil, 0, "", err
 		}
 		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "simBindingDiagnosticEvent":
+		var obj SimBindingDiagnosticEvent
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "simBindingDiagnosticSubscription":
+		var obj SimBindingDiagnosticSubscription
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "simBindingState":
+		var obj SimBindingState
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "simInfo":
+		var obj SimInfo
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
 	case "speechRecognitionLanguages":
 		var obj SpeechRecognitionLanguages
 		if err := json.Unmarshal(data, &obj); err != nil {
@@ -76005,6 +76321,12 @@ func UnmarshalWithClient(data []byte) (TlObject, int, string, error) {
 			return nil, 0, "", err
 		}
 		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "updateNewsfeedSettings":
+		var obj UpdateNewsfeedSettings
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
 	case "updateNewShippingQuery":
 		var obj UpdateNewShippingQuery
 		if err := json.Unmarshal(data, &obj); err != nil {
@@ -76169,6 +76491,12 @@ func UnmarshalWithClient(data []byte) (TlObject, int, string, error) {
 		return &obj, typeObj.ClientId, typeObj.Extra, nil
 	case "updateServiceNotification":
 		var obj UpdateServiceNotification
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, 0, "", err
+		}
+		return &obj, typeObj.ClientId, typeObj.Extra, nil
+	case "updateSimBindingState":
+		var obj UpdateSimBindingState
 		if err := json.Unmarshal(data, &obj); err != nil {
 			return nil, 0, "", err
 		}

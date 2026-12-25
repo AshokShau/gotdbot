@@ -8858,7 +8858,6 @@ func UnmarshalNetworkType(data []byte) (NetworkType, error) {
 
 // NewsfeedAction Describes an action with a message or a chat from the newsfeed that can't be observed by the server
 //   - NewsfeedActionCopyMessageLink
-//   - NewsfeedActionHideChat
 //   - NewsfeedActionOpenChat
 //   - NewsfeedActionOpenInstantView
 //   - NewsfeedActionOpenLink
@@ -8884,12 +8883,6 @@ func UnmarshalNewsfeedAction(data []byte) (NewsfeedAction, error) {
 	switch typeObj.Type {
 	case "newsfeedActionCopyMessageLink":
 		var obj NewsfeedActionCopyMessageLink
-		if err := json.Unmarshal(data, &obj); err != nil {
-			return nil, err
-		}
-		return &obj, nil
-	case "newsfeedActionHideChat":
-		var obj NewsfeedActionHideChat
 		if err := json.Unmarshal(data, &obj); err != nil {
 			return nil, err
 		}
@@ -15686,6 +15679,7 @@ func UnmarshalTransactionDirection(data []byte) (TransactionDirection, error) {
 //   - UpdateNewWidgetCopyQuery
 //   - UpdateNewWidgetQuery
 //   - UpdateNewsfeedReadPosition
+//   - UpdateNewsfeedSettings
 //   - UpdateNotification
 //   - UpdateNotificationGroup
 //   - UpdateOption
@@ -15710,6 +15704,7 @@ func UnmarshalTransactionDirection(data []byte) (TransactionDirection, error) {
 //   - UpdateScopeNotificationSettings
 //   - UpdateSecretChat
 //   - UpdateServiceNotification
+//   - UpdateSimBindingState
 //   - UpdateSpeechRecognitionInFile
 //   - UpdateSpeechRecognitionTrial
 //   - UpdateSpeedLimitNotification
@@ -16618,6 +16613,12 @@ func UnmarshalUpdate(data []byte) (Update, error) {
 			return nil, err
 		}
 		return &obj, nil
+	case "updateNewsfeedSettings":
+		var obj UpdateNewsfeedSettings
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, err
+		}
+		return &obj, nil
 	case "updateNotification":
 		var obj UpdateNotification
 		if err := json.Unmarshal(data, &obj); err != nil {
@@ -16758,6 +16759,12 @@ func UnmarshalUpdate(data []byte) (Update, error) {
 		return &obj, nil
 	case "updateServiceNotification":
 		var obj UpdateServiceNotification
+		if err := json.Unmarshal(data, &obj); err != nil {
+			return nil, err
+		}
+		return &obj, nil
+	case "updateSimBindingState":
+		var obj UpdateSimBindingState
 		if err := json.Unmarshal(data, &obj); err != nil {
 			return nil, err
 		}
