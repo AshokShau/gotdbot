@@ -3323,7 +3323,7 @@ type CreateRichMessageWithAi struct {
 	AddEmojis bool `json:"add_emojis"`
 	// Pass a language code in which the text will be created
 	LanguageCode string `json:"language_code"`
-	// Prompt that will be used to create the message; 0-getOption("text_composition_style_prompt_length_max") characters
+	// Prompt that will be used to create the message; 1-getOption("text_composition_style_prompt_length_max") characters
 	Prompt string `json:"prompt"`
 }
 
@@ -11149,10 +11149,8 @@ func (t GetNewChatPrivacySettings) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "getNewChatPrivacySettings", Alias: (*Alias)(&t)})
 }
 
-// GetNewsfeed Returns messages from the newsfeed in reverse chronological order. The newsfeed contains messages from all channels joined by the current user, including the channels hidden from chat lists, or only from the channels in a chat folder. Can be used only if getOption("is_newsfeed_available"). If getOption("need_premium_for_newsfeed"), then the method can be used only by Telegram Premium users
+// GetNewsfeed Returns messages from the newsfeed in reverse chronological order. The newsfeed contains messages from the channels chosen in newsfeedSettings, including the channels hidden from chat lists. Can be used only if getOption("is_newsfeed_available"). If getOption("need_premium_for_newsfeed"), then the method can be used only by Telegram Premium users
 type GetNewsfeed struct {
-	// Identifier of the chat folder from whose channels messages must be returned; pass 0 to get messages from all joined channels
-	ChatFolderId int32 `json:"chat_folder_id"`
 	// Position of the message starting from which messages must be returned; pass null to get results from the newest message. Ignored if from_read_position is true
 	FromPosition *NewsfeedPosition `json:"from_position,omitempty"`
 	// Pass true to get results starting from the position of the last read message
@@ -11175,6 +11173,30 @@ func (t GetNewsfeed) MarshalJSON() ([]byte, error) {
 		TypeStr string `json:"@type"`
 		*Alias
 	}{TypeStr: "getNewsfeed", Alias: (*Alias)(&t)})
+}
+
+// GetNewsfeedHiddenChats Returns the list of channel chats hidden from the recommended newsfeed in reverse chronological order of their hiding
+type GetNewsfeedHiddenChats struct {
+	// The maximum number of chats to be returned; up to 100
+	Limit int32 `json:"limit"`
+	// Offset of the first entry to return as received from the previous request; use empty string to get the first chunk of results
+	Offset string `json:"offset"`
+	// Query to search for in titles and usernames of the chats; pass an empty string to return all hidden chats
+	Query string `json:"query"`
+}
+
+func (*GetNewsfeedHiddenChats) isFunction() {}
+
+func (t GetNewsfeedHiddenChats) GetType() string {
+	return "getNewsfeedHiddenChats"
+}
+
+func (t GetNewsfeedHiddenChats) MarshalJSON() ([]byte, error) {
+	type Alias GetNewsfeedHiddenChats
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "getNewsfeedHiddenChats", Alias: (*Alias)(&t)})
 }
 
 // GetNewsfeedInterestCategories Returns the list of interest categories, which are used to recommend messages for the newsfeed, and the categories chosen by the current user
@@ -12569,7 +12591,7 @@ func (t GetSpeechRecognitionLanguages) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "getSpeechRecognitionLanguages", Alias: (*Alias)(&t)})
 }
 
-// GetSpeechRecognitionModels Returns the newest models for on-device speech recognition supported by the given version of the speech recognition library, including models for speech language and voice activity detection. If the request fails or no models are returned, then built-in models or recognizeSpeech must be used instead. The method is supposed to be called after an application update, before the first on-device speech recognition, and from application settings. On-device speech recognition can be used only if getOption("can_recognize_speech") is true
+// GetSpeechRecognitionModels Returns the newest models for on-device speech recognition supported by the given version of the speech recognition library, including models for speech language and voice activity detection and for splitting of recognized text into paragraphs. If the request fails or no models are returned, then built-in models or recognizeSpeech must be used instead. The method is supposed to be called after an application update, before the first on-device speech recognition, and from application settings. On-device speech recognition can be used only if getOption("can_recognize_speech") is true
 type GetSpeechRecognitionModels struct {
 	// Version of the speech recognition library built into the application; must be positive
 	Version int32 `json:"version"`
@@ -15995,8 +16017,6 @@ func (t ReadFilePart) MarshalJSON() ([]byte, error) {
 
 // ReadNewsfeed Marks messages in the newsfeed as read up to the specified position
 type ReadNewsfeed struct {
-	// Identifier of the chat folder whose newsfeed is read; pass 0 to read the newsfeed of all joined channels
-	ChatFolderId int32 `json:"chat_folder_id"`
 	// Position of the last read message in the newsfeed
 	Position *NewsfeedPosition `json:"position"`
 }
@@ -17347,6 +17367,26 @@ func (t ReportPhoneNumberCodeMissing) MarshalJSON() ([]byte, error) {
 		TypeStr string `json:"@type"`
 		*Alias
 	}{TypeStr: "reportPhoneNumberCodeMissing", Alias: (*Alias)(&t)})
+}
+
+// ReportSimBindingDiagnostics Reports diagnostic events for SIM card binding; for official mobile applications only
+type ReportSimBindingDiagnostics struct {
+	// The events to report in the order they happened; 1-20 events
+	Events []SimBindingDiagnosticEvent `json:"events"`
+}
+
+func (*ReportSimBindingDiagnostics) isFunction() {}
+
+func (t ReportSimBindingDiagnostics) GetType() string {
+	return "reportSimBindingDiagnostics"
+}
+
+func (t ReportSimBindingDiagnostics) MarshalJSON() ([]byte, error) {
+	type Alias ReportSimBindingDiagnostics
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "reportSimBindingDiagnostics", Alias: (*Alias)(&t)})
 }
 
 // ReportSponsoredChat Reports a sponsored chat to Telegram moderators
@@ -19367,7 +19407,7 @@ type SendNewsfeedEvent struct {
 	ChatId int64 `json:"chat_id"`
 	// Duration of the action, in milliseconds; for example, the time before returning to the app after a link was opened or the duration of media viewing; 0 if unknown
 	DurationMs int32 `json:"duration_ms"`
-	// Identifier of the message; pass 0 for newsfeedActionHideChat and newsfeedActionOpenChat if the action isn't related to a message
+	// Identifier of the message; pass 0 for newsfeedActionOpenChat if the action isn't related to a message
 	MessageId int64 `json:"message_id"`
 	// The newsfeed recommendation that led to the action; pass null if the action isn't related to a recommendation
 	Recommendation *NewsfeedRecommendation `json:"recommendation,omitempty"`
@@ -21975,6 +22015,48 @@ func (t SetNewChatPrivacySettings) MarshalJSON() ([]byte, error) {
 	}{TypeStr: "setNewChatPrivacySettings", Alias: (*Alias)(&t)})
 }
 
+// SetNewsfeedChatIsHidden Changes whether a channel chat is hidden from the recommended newsfeed, including search results. The newsfeed returned by getNewsfeed isn't affected
+type SetNewsfeedChatIsHidden struct {
+	// Chat identifier of the channel
+	ChatId int64 `json:"chat_id"`
+	// Pass true to hide the chat; pass false to unhide the chat. Messages from an unhidden chat may not appear in the recommended newsfeed immediately. There can be up to 1000 hidden chats
+	IsHidden bool `json:"is_hidden"`
+}
+
+func (*SetNewsfeedChatIsHidden) isFunction() {}
+
+func (t SetNewsfeedChatIsHidden) GetType() string {
+	return "setNewsfeedChatIsHidden"
+}
+
+func (t SetNewsfeedChatIsHidden) MarshalJSON() ([]byte, error) {
+	type Alias SetNewsfeedChatIsHidden
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "setNewsfeedChatIsHidden", Alias: (*Alias)(&t)})
+}
+
+// SetNewsfeedExpandedView Changes whether messages in the newsfeed are shown in an expanded view with larger media
+type SetNewsfeedExpandedView struct {
+	// Pass true to show messages in the expanded view
+	UseExpandedView bool `json:"use_expanded_view"`
+}
+
+func (*SetNewsfeedExpandedView) isFunction() {}
+
+func (t SetNewsfeedExpandedView) GetType() string {
+	return "setNewsfeedExpandedView"
+}
+
+func (t SetNewsfeedExpandedView) MarshalJSON() ([]byte, error) {
+	type Alias SetNewsfeedExpandedView
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "setNewsfeedExpandedView", Alias: (*Alias)(&t)})
+}
+
 // SetNewsfeedInterestCategories Changes the list of interest categories chosen by the current user, which are used to recommend messages for the newsfeed
 type SetNewsfeedInterestCategories struct {
 	// Identifiers of the chosen interest categories; replaces the previously chosen categories
@@ -22017,6 +22099,48 @@ func (t SetNewsfeedMessageInterest) MarshalJSON() ([]byte, error) {
 		TypeStr string `json:"@type"`
 		*Alias
 	}{TypeStr: "setNewsfeedMessageInterest", Alias: (*Alias)(&t)})
+}
+
+// SetNewsfeedRecommendedTabSelected Changes the newsfeed tab selected by the user. Must be called only if the user explicitly selected the tab
+type SetNewsfeedRecommendedTabSelected struct {
+	// Pass true if the recommended newsfeed was selected; pass false if the newsfeed returned by getNewsfeed was selected
+	IsSelected bool `json:"is_selected"`
+}
+
+func (*SetNewsfeedRecommendedTabSelected) isFunction() {}
+
+func (t SetNewsfeedRecommendedTabSelected) GetType() string {
+	return "setNewsfeedRecommendedTabSelected"
+}
+
+func (t SetNewsfeedRecommendedTabSelected) MarshalJSON() ([]byte, error) {
+	type Alias SetNewsfeedRecommendedTabSelected
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "setNewsfeedRecommendedTabSelected", Alias: (*Alias)(&t)})
+}
+
+// SetNewsfeedSources Changes the channels, messages from which are returned by getNewsfeed
+type SetNewsfeedSources struct {
+	// Identifiers of chat folders, messages from channels of which must be returned; pass an empty list to return messages from all joined channels
+	ChatFolderIds []int32 `json:"chat_folder_ids"`
+	// Pass true to exclude messages from archived channels
+	ExcludeArchivedChats bool `json:"exclude_archived_chats"`
+}
+
+func (*SetNewsfeedSources) isFunction() {}
+
+func (t SetNewsfeedSources) GetType() string {
+	return "setNewsfeedSources"
+}
+
+func (t SetNewsfeedSources) MarshalJSON() ([]byte, error) {
+	type Alias SetNewsfeedSources
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "setNewsfeedSources", Alias: (*Alias)(&t)})
 }
 
 // SetOption Sets the value of an option. (Check the list of available options on https://core.telegram.org/tdlib/options.) Only writable options can be set. Can be called before authorization
@@ -22415,6 +22539,28 @@ func (t SetReadDatePrivacySettings) MarshalJSON() ([]byte, error) {
 		TypeStr string `json:"@type"`
 		*Alias
 	}{TypeStr: "setReadDatePrivacySettings", Alias: (*Alias)(&t)})
+}
+
+// SetRecommendedNewsfeedTranslationSettings Changes settings of automatic translation of messages in the recommended newsfeed
+type SetRecommendedNewsfeedTranslationSettings struct {
+	// Language codes of languages, messages in which must not be translated automatically; replaces the previous list
+	DoNotTranslateLanguageCodes []string `json:"do_not_translate_language_codes"`
+	// Language code of the language to which messages must be translated automatically; pass an empty string to disable automatic translation
+	LanguageCode string `json:"language_code"`
+}
+
+func (*SetRecommendedNewsfeedTranslationSettings) isFunction() {}
+
+func (t SetRecommendedNewsfeedTranslationSettings) GetType() string {
+	return "setRecommendedNewsfeedTranslationSettings"
+}
+
+func (t SetRecommendedNewsfeedTranslationSettings) MarshalJSON() ([]byte, error) {
+	type Alias SetRecommendedNewsfeedTranslationSettings
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "setRecommendedNewsfeedTranslationSettings", Alias: (*Alias)(&t)})
 }
 
 // SetRecoveryEmailAddress Changes the 2-step verification recovery email address of the user. If a new recovery email address is specified, then the change will not be applied until the new recovery email address is confirmed. If new_recovery_email_address is the same as the email address that is currently set up, this call succeeds immediately and aborts all other requests waiting for an email confirmation
@@ -24897,6 +25043,28 @@ func (t TranslateMessageText) MarshalJSON() ([]byte, error) {
 		TypeStr string `json:"@type"`
 		*Alias
 	}{TypeStr: "translateMessageText", Alias: (*Alias)(&t)})
+}
+
+// TranslateNewsfeedMessages Extracts texts or captions of the given messages from channel chats and translates them to the given language. Returns translated texts in the same order; an empty text is returned for unavailable messages and messages without text. Use the method to translate messages from the recommended newsfeed
+type TranslateNewsfeedMessages struct {
+	// Identifiers of the messages to translate; up to 20 messages with up to 32000 characters in total. The messages can belong to different chats
+	MessageFullIds []MessageFullId `json:"message_full_ids"`
+	// Language code of the language to which the messages are translated. See translateText.to_language_code for the list of supported values
+	ToLanguageCode string `json:"to_language_code"`
+}
+
+func (*TranslateNewsfeedMessages) isFunction() {}
+
+func (t TranslateNewsfeedMessages) GetType() string {
+	return "translateNewsfeedMessages"
+}
+
+func (t TranslateNewsfeedMessages) MarshalJSON() ([]byte, error) {
+	type Alias TranslateNewsfeedMessages
+	return json.Marshal(&struct {
+		TypeStr string `json:"@type"`
+		*Alias
+	}{TypeStr: "translateNewsfeedMessages", Alias: (*Alias)(&t)})
 }
 
 // TranslateRichMessage Translates a rich message to the given language

@@ -1,8 +1,8 @@
 package gotdbot
 
 const (
-	Version      = "v0.10.4"
-	TDLibVersion = "v1.8.72"
+	Version      = "v0.10.5"
+	TDLibVersion = "v1.8.73"
 )
 
 const (

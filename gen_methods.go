@@ -6274,12 +6274,11 @@ func (c *Client) GetNewChatPrivacySettings() (*NewChatPrivacySettings, error) {
 	return responseAs[*NewChatPrivacySettings](resp)
 }
 
-// GetNewsfeed Returns messages from the newsfeed in reverse chronological order. The newsfeed contains messages from all channels joined by the current user, including the channels hidden from chat lists, or only from the channels in a chat folder. Can be used only if getOption("is_newsfeed_available"). If getOption("need_premium_for_newsfeed"), then the method can be used only by Telegram Premium users
-func (c *Client) GetNewsfeed(chatFolderId int32, limit int32, offset int32, opts *GetNewsfeedOpts) (*Messages, error) {
+// GetNewsfeed Returns messages from the newsfeed in reverse chronological order. The newsfeed contains messages from the channels chosen in newsfeedSettings, including the channels hidden from chat lists. Can be used only if getOption("is_newsfeed_available"). If getOption("need_premium_for_newsfeed"), then the method can be used only by Telegram Premium users
+func (c *Client) GetNewsfeed(limit int32, offset int32, opts *GetNewsfeedOpts) (*Messages, error) {
 	req := &GetNewsfeed{
-		ChatFolderId: chatFolderId,
-		Limit:        limit,
-		Offset:       offset,
+		Limit:  limit,
+		Offset: offset,
 	}
 	if opts != nil {
 		req.FromPosition = opts.FromPosition
@@ -6290,6 +6289,20 @@ func (c *Client) GetNewsfeed(chatFolderId int32, limit int32, offset int32, opts
 		return nil, err
 	}
 	return responseAs[*Messages](resp)
+}
+
+// GetNewsfeedHiddenChats Returns the list of channel chats hidden from the recommended newsfeed in reverse chronological order of their hiding
+func (c *Client) GetNewsfeedHiddenChats(limit int32, offset string, query string) (*NewsfeedHiddenChats, error) {
+	req := &GetNewsfeedHiddenChats{
+		Limit:  limit,
+		Offset: offset,
+		Query:  query,
+	}
+	resp, err := c.Send(req)
+	if err != nil {
+		return nil, err
+	}
+	return responseAs[*NewsfeedHiddenChats](resp)
 }
 
 // GetNewsfeedInterestCategories Returns the list of interest categories, which are used to recommend messages for the newsfeed, and the categories chosen by the current user
@@ -7127,7 +7140,7 @@ func (c *Client) GetSpeechRecognitionLanguages(chatId int64) (*SpeechRecognition
 	return responseAs[*SpeechRecognitionLanguages](resp)
 }
 
-// GetSpeechRecognitionModels Returns the newest models for on-device speech recognition supported by the given version of the speech recognition library, including models for speech language and voice activity detection. If the request fails or no models are returned, then built-in models or recognizeSpeech must be used instead. The method is supposed to be called after an application update, before the first on-device speech recognition, and from application settings. On-device speech recognition can be used only if getOption("can_recognize_speech") is true
+// GetSpeechRecognitionModels Returns the newest models for on-device speech recognition supported by the given version of the speech recognition library, including models for speech language and voice activity detection and for splitting of recognized text into paragraphs. If the request fails or no models are returned, then built-in models or recognizeSpeech must be used instead. The method is supposed to be called after an application update, before the first on-device speech recognition, and from application settings. On-device speech recognition can be used only if getOption("can_recognize_speech") is true
 func (c *Client) GetSpeechRecognitionModels(version int32) (*SpeechRecognitionModels, error) {
 	req := &GetSpeechRecognitionModels{
 		Version: version,
@@ -9054,10 +9067,9 @@ func (c *Client) ReadFilePart(fileId int32, opts *ReadFilePartOpts) (*Data, erro
 }
 
 // ReadNewsfeed Marks messages in the newsfeed as read up to the specified position
-func (c *Client) ReadNewsfeed(chatFolderId int32, position *NewsfeedPosition) error {
+func (c *Client) ReadNewsfeed(position *NewsfeedPosition) error {
 	req := &ReadNewsfeed{
-		ChatFolderId: chatFolderId,
-		Position:     position,
+		Position: position,
 	}
 	_, err := c.Send(req)
 	return err
@@ -9724,6 +9736,15 @@ func (c *Client) ReportNewsfeedSponsoredMessage(messageId int64, optionId []byte
 func (c *Client) ReportPhoneNumberCodeMissing(mobileNetworkCode string) error {
 	req := &ReportPhoneNumberCodeMissing{
 		MobileNetworkCode: mobileNetworkCode,
+	}
+	_, err := c.Send(req)
+	return err
+}
+
+// ReportSimBindingDiagnostics Reports diagnostic events for SIM card binding; for official mobile applications only
+func (c *Client) ReportSimBindingDiagnostics(events []SimBindingDiagnosticEvent) error {
+	req := &ReportSimBindingDiagnostics{
+		Events: events,
 	}
 	_, err := c.Send(req)
 	return err
@@ -12213,6 +12234,27 @@ func (c *Client) SetNewChatPrivacySettings(settings *NewChatPrivacySettings) err
 	return err
 }
 
+// SetNewsfeedChatIsHidden Changes whether a channel chat is hidden from the recommended newsfeed, including search results. The newsfeed returned by getNewsfeed isn't affected
+func (c *Client) SetNewsfeedChatIsHidden(chatId int64, opts *SetNewsfeedChatIsHiddenOpts) error {
+	req := &SetNewsfeedChatIsHidden{
+		ChatId: chatId,
+	}
+	if opts != nil {
+		req.IsHidden = opts.IsHidden
+	}
+	_, err := c.Send(req)
+	return err
+}
+
+// SetNewsfeedExpandedView Changes whether messages in the newsfeed are shown in an expanded view with larger media
+func (c *Client) SetNewsfeedExpandedView(useExpandedView bool) error {
+	req := &SetNewsfeedExpandedView{
+		UseExpandedView: useExpandedView,
+	}
+	_, err := c.Send(req)
+	return err
+}
+
 // SetNewsfeedInterestCategories Changes the list of interest categories chosen by the current user, which are used to recommend messages for the newsfeed
 func (c *Client) SetNewsfeedInterestCategories(categoryIds []int32) error {
 	req := &SetNewsfeedInterestCategories{
@@ -12230,6 +12272,27 @@ func (c *Client) SetNewsfeedMessageInterest(chatId int64, messageId int64, opts 
 	}
 	if opts != nil {
 		req.IsInteresting = opts.IsInteresting
+	}
+	_, err := c.Send(req)
+	return err
+}
+
+// SetNewsfeedRecommendedTabSelected Changes the newsfeed tab selected by the user. Must be called only if the user explicitly selected the tab
+func (c *Client) SetNewsfeedRecommendedTabSelected(isSelected bool) error {
+	req := &SetNewsfeedRecommendedTabSelected{
+		IsSelected: isSelected,
+	}
+	_, err := c.Send(req)
+	return err
+}
+
+// SetNewsfeedSources Changes the channels, messages from which are returned by getNewsfeed
+func (c *Client) SetNewsfeedSources(chatFolderIds []int32, opts *SetNewsfeedSourcesOpts) error {
+	req := &SetNewsfeedSources{
+		ChatFolderIds: chatFolderIds,
+	}
+	if opts != nil {
+		req.ExcludeArchivedChats = opts.ExcludeArchivedChats
 	}
 	_, err := c.Send(req)
 	return err
@@ -12429,6 +12492,16 @@ func (c *Client) SetReactionNotificationSettings(notificationSettings *ReactionN
 func (c *Client) SetReadDatePrivacySettings(settings *ReadDatePrivacySettings) error {
 	req := &SetReadDatePrivacySettings{
 		Settings: settings,
+	}
+	_, err := c.Send(req)
+	return err
+}
+
+// SetRecommendedNewsfeedTranslationSettings Changes settings of automatic translation of messages in the recommended newsfeed
+func (c *Client) SetRecommendedNewsfeedTranslationSettings(doNotTranslateLanguageCodes []string, languageCode string) error {
+	req := &SetRecommendedNewsfeedTranslationSettings{
+		DoNotTranslateLanguageCodes: doNotTranslateLanguageCodes,
+		LanguageCode:                languageCode,
 	}
 	_, err := c.Send(req)
 	return err
@@ -13739,6 +13812,19 @@ func (c *Client) TranslateMessageText(chatId int64, messageId int64, toLanguageC
 		return nil, err
 	}
 	return responseAs[*FormattedText](resp)
+}
+
+// TranslateNewsfeedMessages Extracts texts or captions of the given messages from channel chats and translates them to the given language. Returns translated texts in the same order; an empty text is returned for unavailable messages and messages without text. Use the method to translate messages from the recommended newsfeed
+func (c *Client) TranslateNewsfeedMessages(messageFullIds []MessageFullId, toLanguageCode string) (*FormattedTexts, error) {
+	req := &TranslateNewsfeedMessages{
+		MessageFullIds: messageFullIds,
+		ToLanguageCode: toLanguageCode,
+	}
+	resp, err := c.Send(req)
+	if err != nil {
+		return nil, err
+	}
+	return responseAs[*FormattedTexts](resp)
 }
 
 // TranslateRichMessage Translates a rich message to the given language

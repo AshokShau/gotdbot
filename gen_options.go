@@ -2267,10 +2267,22 @@ type SetNameOpts struct {
 	LastName string
 }
 
+// SetNewsfeedChatIsHiddenOpts contains optional parameters for SetNewsfeedChatIsHidden
+type SetNewsfeedChatIsHiddenOpts struct {
+	// Pass true to hide the chat; pass false to unhide the chat. Messages from an unhidden chat may not appear in the recommended newsfeed immediately. There can be up to 1000 hidden chats
+	IsHidden bool
+}
+
 // SetNewsfeedMessageInterestOpts contains optional parameters for SetNewsfeedMessageInterest
 type SetNewsfeedMessageInterestOpts struct {
 	// Pass true if the message is interesting to the user; pass false if the message isn't interesting to the user
 	IsInteresting bool
+}
+
+// SetNewsfeedSourcesOpts contains optional parameters for SetNewsfeedSources
+type SetNewsfeedSourcesOpts struct {
+	// Pass true to exclude messages from archived channels
+	ExcludeArchivedChats bool
 }
 
 // SetOptionOpts contains optional parameters for SetOption

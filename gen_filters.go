@@ -559,6 +559,10 @@ type UpdateNewPreCheckoutQueryFilter func(u *UpdateNewPreCheckoutQuery) bool
 // The position of the last read message in the newsfeed has changed
 type UpdateNewsfeedReadPositionFilter func(u *UpdateNewsfeedReadPosition) bool
 
+// UpdateNewsfeedSettingsFilter filters UpdateNewsfeedSettings updates.
+// Settings of the newsfeed have changed
+type UpdateNewsfeedSettingsFilter func(u *UpdateNewsfeedSettings) bool
+
 // UpdateNewShippingQueryFilter filters UpdateNewShippingQuery updates.
 // A new incoming shipping query; for bots only. Only for invoices with a flexible price
 type UpdateNewShippingQueryFilter func(u *UpdateNewShippingQuery) bool
@@ -670,6 +674,10 @@ type UpdateSecretChatFilter func(u *UpdateSecretChat) bool
 // UpdateServiceNotificationFilter filters UpdateServiceNotification updates.
 // A service notification from the server was received. Upon receiving this, the application must show a popup with the content of the notification
 type UpdateServiceNotificationFilter func(u *UpdateServiceNotification) bool
+
+// UpdateSimBindingStateFilter filters UpdateSimBindingState updates.
+// The state of binding of the SIM card to a session has changed
+type UpdateSimBindingStateFilter func(u *UpdateSimBindingState) bool
 
 // UpdateSpeechRecognitionInFileFilter filters UpdateSpeechRecognitionInFile updates.
 // Speech in an audio file was partially recognized. The final result will be returned by the corresponding recognizeSpeechInFile request

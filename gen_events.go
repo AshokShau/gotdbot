@@ -5285,6 +5285,44 @@ func (c *Client) AddUpdateNewsfeedReadPositionHandlerGroup(handler func(client *
 	c.AddHandlerGroup(&updateNewsfeedReadPositionHandler{filter: filter, response: handler}, group)
 }
 
+// updateNewsfeedSettingsHandler handles UpdateNewsfeedSettings updates
+type updateNewsfeedSettingsHandler struct {
+	filter   UpdateNewsfeedSettingsFilter
+	response func(client *Client, update *UpdateNewsfeedSettings) error
+}
+
+func (h *updateNewsfeedSettingsHandler) CheckUpdate(client *Client, update TlObject) bool {
+	u, ok := update.(*UpdateNewsfeedSettings)
+	if !ok || u == nil || h.response == nil {
+		return false
+	}
+	if h.filter != nil && !h.filter(u) {
+		return false
+	}
+	return true
+}
+
+func (h *updateNewsfeedSettingsHandler) HandleUpdate(client *Client, update TlObject) error {
+	u, ok := update.(*UpdateNewsfeedSettings)
+	if !ok || u == nil || h.response == nil {
+		return nil
+	}
+	return h.response(client, u)
+}
+
+// OnUpdateNewsfeedSettings registers a handler for UpdateNewsfeedSettings updates with default group (0)
+func (c *Client) OnUpdateNewsfeedSettings(handler func(client *Client, update *UpdateNewsfeedSettings) error, filter UpdateNewsfeedSettingsFilter) {
+	c.AddUpdateNewsfeedSettingsHandlerGroup(handler, filter, 0)
+}
+
+// AddUpdateNewsfeedSettingsHandlerGroup registers a handler for UpdateNewsfeedSettings updates with a specific group
+func (c *Client) AddUpdateNewsfeedSettingsHandlerGroup(handler func(client *Client, update *UpdateNewsfeedSettings) error, filter UpdateNewsfeedSettingsFilter, group int) {
+	if handler == nil {
+		return
+	}
+	c.AddHandlerGroup(&updateNewsfeedSettingsHandler{filter: filter, response: handler}, group)
+}
+
 // updateNewShippingQueryHandler handles UpdateNewShippingQuery updates
 type updateNewShippingQueryHandler struct {
 	filter   UpdateNewShippingQueryFilter
@@ -6347,6 +6385,44 @@ func (c *Client) AddUpdateServiceNotificationHandlerGroup(handler func(client *C
 		return
 	}
 	c.AddHandlerGroup(&updateServiceNotificationHandler{filter: filter, response: handler}, group)
+}
+
+// updateSimBindingStateHandler handles UpdateSimBindingState updates
+type updateSimBindingStateHandler struct {
+	filter   UpdateSimBindingStateFilter
+	response func(client *Client, update *UpdateSimBindingState) error
+}
+
+func (h *updateSimBindingStateHandler) CheckUpdate(client *Client, update TlObject) bool {
+	u, ok := update.(*UpdateSimBindingState)
+	if !ok || u == nil || h.response == nil {
+		return false
+	}
+	if h.filter != nil && !h.filter(u) {
+		return false
+	}
+	return true
+}
+
+func (h *updateSimBindingStateHandler) HandleUpdate(client *Client, update TlObject) error {
+	u, ok := update.(*UpdateSimBindingState)
+	if !ok || u == nil || h.response == nil {
+		return nil
+	}
+	return h.response(client, u)
+}
+
+// OnUpdateSimBindingState registers a handler for UpdateSimBindingState updates with default group (0)
+func (c *Client) OnUpdateSimBindingState(handler func(client *Client, update *UpdateSimBindingState) error, filter UpdateSimBindingStateFilter) {
+	c.AddUpdateSimBindingStateHandlerGroup(handler, filter, 0)
+}
+
+// AddUpdateSimBindingStateHandlerGroup registers a handler for UpdateSimBindingState updates with a specific group
+func (c *Client) AddUpdateSimBindingStateHandlerGroup(handler func(client *Client, update *UpdateSimBindingState) error, filter UpdateSimBindingStateFilter, group int) {
+	if handler == nil {
+		return
+	}
+	c.AddHandlerGroup(&updateSimBindingStateHandler{filter: filter, response: handler}, group)
 }
 
 // updateSpeechRecognitionInFileHandler handles UpdateSpeechRecognitionInFile updates
