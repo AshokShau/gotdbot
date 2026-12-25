@@ -168,7 +168,7 @@ func (h *plainHandler) Handle(_ context.Context, r slog.Record) error {
 	if r.PC != 0 {
 		fs := runtime.CallersFrames([]uintptr{r.PC})
 		f, _ := fs.Next()
-		if loc := shortFile(f.File); loc != "" {
+		if loc := shortFile(f.File, f.Function); loc != "" {
 			loc += ":" + strconv.Itoa(f.Line)
 			h.writeColored(&b, colorWhite, loc)
 			b.WriteByte(' ')
@@ -235,13 +235,19 @@ func (h *plainHandler) WithGroup(name string) slog.Handler {
 	return &newHandler
 }
 
-// shortFile returns dir/file for nested paths, or just file when there is no parent dir.
-func shortFile(file string) string {
+// shortFile returns dir/file (stripping Go module @version suffixes), or just file for package main or root paths.
+func shortFile(file, fn string) string {
 	if file == "" {
 		return ""
 	}
 	base := filepath.Base(file)
+	if strings.HasPrefix(fn, "main.") {
+		return base
+	}
 	dir := filepath.Base(filepath.Dir(file))
+	if i := strings.IndexByte(dir, '@'); i > 0 {
+		dir = dir[:i]
+	}
 	if dir == "." || dir == string(filepath.Separator) || dir == "" {
 		return base
 	}
